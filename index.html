@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>スタンプタグ選び</title>
+<title>スタンプタグピッカー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -427,6 +427,12 @@ background:rgba(179,84,63,.12);color:#b3543f;font-weight:900;font-size:18px;
 display:grid;place-items:center;padding:0;line-height:1}
 .phrase-clear[hidden]{display:none}
 .phrase-clear:active{background:rgba(179,84,63,.28)}
+
+/* ===== アプリ下部のツール名・コピーライト ===== */
+.app-footer{margin:34px 0 0;padding-top:20px;border-top:2px dashed var(--line);
+text-align:center;color:var(--ink2)}
+.app-footer .tool-name{font-size:15px;font-weight:900;color:var(--ink);letter-spacing:.04em}
+.app-footer .copyright{margin-top:4px;font-size:12.5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -479,6 +485,10 @@ display:grid;place-items:center;padding:0;line-height:1}
 <button class="all-reset-btn" id="all-reset" type="button">オールリセット</button>
 <p class="all-reset-note">取り込んだ画像と入力をすべて消して、初期状態に戻します。</p>
 </div>
+<footer class="app-footer">
+<div class="tool-name">スタンプタグピッカー</div>
+<div class="copyright">© わたちファクトリー</div>
+</footer>
 <input type="file" id="file-import" accept="image/*,.zip,application/zip" multiple hidden>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
