@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>スタンプタグ選び</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{
+--bg:#e8d5b0; --bg2:#f3e6c8; --card:#fffaf0; --card2:#fffdf7;
+--ink:#5b3a1e; --ink2:#8a6a45; --line:#e3cda3; --line2:#d9bd8a;
+--accent:#c97b2d; --accent-d:#a85f1c; --green:#1f9d55; --green-bg:#e2f6e9;
+--chip:#ffffff; --shadow:0 3px 0 rgba(146,104,52,.18),0 10px 24px rgba(120,82,36,.12);
+--radius:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; color:var(--ink);
+font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+background:
+radial-gradient(900px 420px at 85% -80px, rgba(255,255,255,.55), transparent 60%),
+linear-gradient(180deg,var(--bg2),var(--bg) 340px,#e2cda2);
+min-height:100vh;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:42px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 90px}
+@media(min-width:760px){.wrap{padding:28px 22px 90px}}
+
+.lead{
+display:flex;gap:14px;align-items:flex-start;background:var(--card);
+border:2px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow);
+padding:16px 18px;margin-bottom:14px;
+}
+.lead .ic{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:#f7e7c6;
+display:grid;place-items:center;color:var(--accent-d);border:1.5px solid var(--line)}
+.lead h1{font-size:20px;line-height:1.35;margin:2px 0 4px;font-weight:900}
+.lead p{margin:0;color:var(--ink2);font-size:14px;line-height:1.65;font-weight:500}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.step{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);
+border-radius:999px;padding:6px 12px 6px 7px;font-size:13px;font-weight:700}
+.step b{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+display:grid;place-items:center;font-size:12.5px}
+
+.panel{background:var(--card);border:2px solid var(--line2);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.panel-head .ic{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:#f7e7c6;
+display:grid;place-items:center;color:var(--accent-d);border:1.5px solid var(--line)}
+.panel-head h2{font-size:16.5px;margin:0;font-weight:900}
+.panel .sub{color:var(--ink2);font-size:13.5px;line-height:1.65;margin:0 0 12px 46px;font-weight:500}
+@media(max-width:520px){.panel .sub{margin-left:0}}
+
+.drop{
+border:2.5px dashed var(--line2);border-radius:16px;background:var(--card2);
+padding:22px 14px;text-align:center;transition:background.15s,border-color.15s;
+}
+.drop.over{background:#fdf0d2;border-color:var(--accent)}
+.drop .big{font-weight:900;font-size:16px;margin-bottom:4px}
+.drop .small{color:var(--ink2);font-size:13px;line-height:1.6;margin-bottom:14px;font-weight:500}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{
+display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:2px solid var(--line2);
+background:#fff;padding:9px 18px;font-weight:800;font-size:14.5px;color:var(--ink);
+box-shadow:0 2px 0 rgba(146,104,52,.25);transition:transform.08s,background.15s;
+}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.primary{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.btn.green{background:var(--green);border-color:#177a40;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.small{padding:6px 14px;font-size:13.5px;min-height:40px}
+.btn svg{flex:0 0 auto}
+
+input[type=text],input[type=search],select,textarea{
+border:2px solid var(--line);border-radius:12px;background:#fff;padding:9px 13px;
+font-size:15px;font-weight:600;outline:none;min-width:0;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+::placeholder{color:#bfa27c;font-weight:500}
+
+.common-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.common-chips:empty{display:none}
+
+.chip{
+display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--chip);
+border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;min-height:40px;
+transition:background.12s,border-color.12s,color.12s;line-height:1.25;text-align:left;
+}
+.chip .pri{font-size:11px;color:var(--ink2);font-weight:700}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--green-bg);border-color:var(--green);color:#145c31}
+.chip.sel .pri{color:#3d8a5c}
+.chip .mark{font-weight:900;color:var(--green);font-size:13px}
+.chip .x{font-weight:900;color:#b3543f;font-size:15px;line-height:1}
+.chip.common-tag{background:#fdf0d2;border-color:var(--accent)}
+
+.progress{height:10px;border-radius:999px;background:#efe0bd;border:1.5px solid var(--line);
+overflow:hidden;display:none;margin-bottom:14px}
+.progress.show{display:block}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e5a44e);
+border-radius:999px;transition:width.35s}
+
+.cards{display:block}
+.cards .stamp{display:none}
+.cards .stamp.active{display:block}
+.stamp{min-width:0;background:var(--card);border:2px solid var(--line2);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:16px}
+.stamp-top{display:flex;gap:14px;align-items:flex-start}
+.thumb{
+flex:0 0 auto;width:104px;height:104px;border-radius:14px;border:2px solid var(--line);
+display:grid;place-items:center;overflow:hidden;color:var(--ink2);
+background:
+conic-gradient(#f3e9d2 25%,#fffdf7 0 50%,#f3e9d2 0 75%,#fffdf7 0) 0 0/18px 18px;
+}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+@media(max-width:420px){.thumb{width:84px;height:84px}}
+.stamp-meta{flex:1;min-width:0}
+.status:empty{display:none}
+.status{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:800;
+padding:4px 11px;border-radius:999px;background:#f7e7c6;color:var(--accent-d);border:1.5px solid var(--line)}
+.status.ok{background:var(--green-bg);color:#145c31;border-color:#a9dcbc}
+.status.warn{background:#fdeee6;color:#9c4a24;border-color:#f0c4ab}
+.spin{width:13px;height:13px;border-radius:50%;border:2.5px solid rgba(168,95,28,.3);
+border-top-color:var(--accent-d);animation:sp 0.8s linear infinite;flex:0 0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.del{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:2px solid var(--line);
+background:#fff;color:#b3543f;display:grid;place-items:center;padding:0}
+
+.field-label{display:flex;align-items:center;gap:7px;font-weight:900;font-size:14px;margin:16px 0 8px}
+.field-label .ic{color:var(--accent-d);display:grid;place-items:center}
+.field-label .n{margin-left:auto;font-size:13px;color:var(--ink2);font-weight:800}
+.field-label .n.full{color:var(--green)}
+.phrase-row{display:flex;gap:8px}
+.phrase-row input{flex:1}
+.phrase-row .btn{flex:0 0 auto}
+
+.selected{display:flex;flex-wrap:wrap;gap:8px;min-height:42px}
+.slot-empty{display:inline-flex;align-items:center;border:2px dashed var(--line);border-radius:999px;
+padding:7px 14px;font-size:13px;color:#bfa27c;font-weight:700;min-height:40px}
+.out{
+margin-top:10px;background:#fff;border:2px solid var(--line);border-radius:12px;
+padding:10px 13px;font-size:14px;font-weight:700;line-height:1.7;word-break:break-all;white-space:pre-wrap;
+}
+.out:empty::before{content:"タグが選ばれるとここに出ます";color:#bfa27c;font-weight:500}
+
+.candidates{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:12.5px;color:var(--ink2);line-height:1.6;margin:8px 0 0;font-weight:500}
+details.searchbox{margin-top:14px;border-top:2px dashed var(--line);padding-top:6px}
+details.searchbox summary{
+display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;cursor:pointer;
+padding:8px 2px;list-style:none;min-height:42px;
+}
+details.searchbox summary::-webkit-details-marker{display:none}
+details.searchbox summary .chev{margin-left:auto;color:var(--ink2);transition:transform.15s}
+details.searchbox[open] summary .chev{transform:rotate(180deg)}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.search-row input{flex:1 1 160px}
+.search-row select{flex:0 1 150px}
+.results{display:flex;flex-wrap:wrap;gap:8px;max-height:264px;overflow-y:auto;padding:2px}
+.results .none{color:var(--ink2);font-size:13.5px;font-weight:600;padding:8px 2px}
+
+.empty{
+text-align:center;color:var(--ink2);font-weight:700;font-size:14.5px;line-height:1.8;
+padding:26px 14px;border:2px dashed var(--line2);border-radius:var(--radius);background:rgba(255,250,240,.6);
+}
+.foot{margin-top:20px;color:var(--ink2);font-size:12.5px;line-height:1.8;font-weight:500;text-align:center}
+.toast{
+position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+transform:translate(-50%,16px);background:#4a2f16;color:#fff7e8;font-weight:800;font-size:14.5px;
+padding:12px 22px;border-radius:999px;box-shadow:0 10px 26px rgba(60,38,12,.35);
+opacity:0;pointer-events:none;transition:opacity.2s,transform.2s;z-index:50;max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 流れが見えるレイアウト ===== */
+.panel-head h1{font-size:18px;margin:0;font-weight:900;line-height:1.35}
+.flow-note{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;
+margin-top:14px;color:var(--ink2);font-size:13px;font-weight:800}
+.flow-note .f{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}
+.flow-note .arr{color:var(--accent);font-weight:900}
+.common-panel{padding:14px 16px}
+.common-panel .sub{margin-bottom:10px}
+.common-empty{color:#bfa27c;font-size:13px;font-weight:700;padding:6px 2px}
+.steps.center{justify-content:center}
+.empty-title{color:var(--ink);font-weight:900;font-size:15.5px}
+.empty p{margin:6px 0 4px}
+.stamp{padding:0;overflow:hidden}
+.sec{padding:15px 16px 16px;border-top:2px dashed var(--line)}
+.sec:first-child{border-top:none}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec-head .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);
+color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900}
+.sec-head .ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:#f7e7c6;
+display:grid;place-items:center;color:var(--accent-d);border:1.5px solid var(--line)}
+.sec-head h3{font-size:16px;margin:0;font-weight:900}
+.sec-head .n{margin-left:auto;font-size:14px;color:var(--ink2);font-weight:900}
+.sec-head .n.full{color:var(--green)}
+.sec-head .del{margin-left:auto}
+.stamp-top{align-items:center}
+.thumb{width:128px;height:128px}
+@media(max-width:520px){.thumb{width:96px;height:96px}.sec{padding:14px}}
+.phrase-row input{font-size:18px;font-weight:800;padding:12px 14px;min-height:52px}
+.phrase-row .btn{align-self:stretch}
+.emotion-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+background:#fdf0d2;border:2px solid var(--line2);border-radius:14px;padding:12px 16px}
+.emotion-name{font-size:24px;font-weight:900;line-height:1.25}
+.emotion-source{color:var(--ink2);font-size:13px;font-weight:700}
+.emotion-main.unknown{background:#fff}
+.emotion-main.unknown .emotion-name{color:var(--ink2);font-size:18px}
+.emotion-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.emo-chip{display:inline-flex;align-items:center;border:2px solid var(--line);background:#fff;
+border-radius:999px;padding:6px 14px;font-size:14px;font-weight:800;min-height:40px;color:var(--ink)}
+.emo-chip:hover{border-color:var(--accent)}
+.emo-chip.sel{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.subhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+font-weight:900;font-size:14.5px;margin:16px 0 8px}
+.subhead:first-of-type{margin-top:2px}
+.subhead span{color:var(--ink2);font-size:12.5px;font-weight:700}
+.chip .plus{color:var(--accent-d);font-weight:900}
+
+/* ===== 登録枠の中の画像プレビュー ===== */
+.drop.has-image{padding:16px 14px 18px}
+.drop-preview{margin-bottom:14px}
+.preview-frame{
+border:2px solid var(--line);border-radius:14px;overflow:hidden;
+display:grid;place-items:center;min-height:150px;padding:10px;
+background:conic-gradient(#f3e9d2 25%,#fffdf7 0 50%,#f3e9d2 0 75%,#fffdf7 0) 0 0/18px 18px;
+}
+.preview-frame img{max-width:100%;max-height:250px;object-fit:contain;display:block}
+.preview-placeholder{color:var(--ink2);font-weight:800;font-size:14px;line-height:1.7;padding:18px 10px;word-break:break-all}
+.preview-meta{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:baseline;margin-top:9px}
+.preview-name{font-weight:900;font-size:14px;word-break:break-all}
+.preview-count{color:var(--accent-d);font-weight:900;font-size:13px;background:#f7e7c6;
+border:1.5px solid var(--line);border-radius:999px;padding:2px 11px}
+.drop.has-image .big{font-size:14.5px}
+.drop.has-image .small{margin-bottom:12px}
+
+/* ===== カード切り替え（◀ ▶） ===== */
+.pager{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.pager[hidden]{display:none}
+.pager.bottom{margin:14px 0 0}
+.pager-btn{
+flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:48px;
+border:2px solid var(--line2);background:var(--card);border-radius:999px;
+padding:9px 18px;font-weight:900;font-size:15px;color:var(--ink);
+box-shadow:0 2px 0 rgba(146,104,52,.25);transition:transform.08s,background.15s;
+}
+.pager-btn:active{transform:translateY(2px);box-shadow:none}
+.pager-btn:disabled{opacity:.38;cursor:default;transform:none}
+.pager-btn svg{flex:0 0 auto;color:var(--accent-d)}
+.pager-mid{flex:1;min-width:0;text-align:center}
+.pager-count{display:block;font-weight:900;font-size:17px;line-height:1.3}
+@media(max-width:460px){
+.pager-btn{padding:9px 13px;font-size:14px}
+.pager-btn .pager-btn-label{display:none}
+}
+
+/* ===== 1個ずつコピーするタグ ===== */
+.chip.copy-chip{padding:3px 3px 3px 5px;gap:2px;background:#fff}
+.chip.copy-chip .copy-main{
+display:inline-flex;align-items:center;gap:6px;background:none;border:none;
+font:inherit;font-weight:800;color:inherit;padding:6px 7px;min-height:38px;
+border-radius:999px;text-align:left;line-height:1.25;
+}
+.chip.copy-chip .order{
+flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);
+color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:900;
+}
+.chip.copy-chip .copy-state{
+font-size:11px;font-weight:900;color:var(--accent-d);background:#f7e7c6;
+border:1.5px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.chip.copy-chip.copied{background:var(--green-bg);border-color:var(--green);color:#145c31}
+.chip.copy-chip.copied .order{background:var(--green)}
+.chip.copy-chip.copied .copy-state{color:#fff;background:var(--green);border-color:var(--green)}
+.chip.copy-chip.copied .pri{color:#3d8a5c}
+.chip.copy-chip .remove-x{
+flex:0 0 auto;width:34px;height:34px;min-height:34px;border-radius:50%;border:none;
+background:rgba(179,84,63,.1);color:#b3543f;font-weight:900;font-size:16px;
+display:grid;place-items:center;padding:0;line-height:1;
+}
+.copy-count{margin-left:auto;color:var(--green);font-size:13px;font-weight:900}
+.selected{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:760px){.selected{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip.copy-chip{width:100%}
+.chip.copy-chip .copy-main{flex:1;min-width:0}
+.chip.copy-chip .copy-state{margin-left:auto}
+
+/* ===== カードを一番上に・詰めたレイアウト ===== */
+.wrap{padding:12px 12px 72px}
+@media(min-width:760px){.wrap{padding:18px 22px 72px}}
+.panel{padding:14px;margin-bottom:12px}
+.sec{padding:12px 14px 13px}
+.sec-head{margin-bottom:9px}
+.sec-head .ic{width:30px;height:30px;border-radius:9px}
+.sec-head h3,.sec-head h1{font-size:15.5px;margin:0;font-weight:900;line-height:1.35}
+.thumb{width:88px;height:88px;border-radius:12px}
+@media(max-width:520px){.thumb{width:76px;height:76px}.sec{padding:11px 12px 12px}}
+.stamp-top{gap:12px}
+.status{margin-top:5px}
+.import-btn{margin-top:9px}
+.mini-pager{display:flex;align-items:center;gap:2px;margin-left:auto}
+.sec-head .del{margin-left:6px;width:38px;height:38px}
+.mini-btn{width:38px;height:38px;min-height:38px;border-radius:11px;border:2px solid var(--line);
+background:#fff;color:var(--accent-d);display:grid;place-items:center;padding:0}
+.mini-btn:disabled{opacity:.35;cursor:default}
+.mini-count{font-weight:900;font-size:13.5px;min-width:46px;text-align:center;color:var(--ink2)}
+.phrase-row input{font-size:17px;min-height:46px;padding:10px 12px}
+.emotion-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.emotion-select{flex:0 1 220px;min-height:46px;font-size:17px;font-weight:900;
+background:#fdf0d2;border-color:var(--line2);padding:8px 12px}
+.emotion-select.unset{background:#fff;color:var(--ink2);font-size:15.5px}
+.emotion-source{color:var(--ink2);font-size:12.5px;font-weight:700}
+.subhead{margin:12px 0 7px}
+.hint{margin-top:6px;font-size:12px}
+.selected{gap:7px}
+.chip.copy-chip .copy-main{min-height:36px;padding:5px 6px}
+.chip.copy-chip .remove-x{width:32px;height:32px;min-height:32px}
+.chip{min-height:38px;padding:6px 12px;font-size:13.5px}
+.candidates{gap:7px}
+details.searchbox{margin-top:10px}
+.pager.bottom{margin:12px 0 0}
+.pager-btn{min-height:44px;padding:8px 16px}
+.progress{position:fixed;top:0;left:0;right:0;height:6px;border:none;border-radius:0;
+margin:0;z-index:60;background:rgba(239,224,189,.7)}
+.progress i{border-radius:0}
+.common-panel{margin-top:12px}
+.foot{margin-top:14px}
+.empty-panel .empty-text{font-weight:900;font-size:15px;line-height:1.5}
+.empty-panel .empty-sub{color:var(--ink2);font-size:12.5px;font-weight:600;line-height:1.6;margin-top:3px}
+body.dragging .stamp.active,body.dragging .empty-panel{outline:3px dashed var(--accent);outline-offset:-6px}
+
+/* ===== セリフ直接入力・タグ更新・共通タグのジャンル選択 ===== */
+.direct-sec{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
+.direct-sec .sec-head{margin-bottom:9px}
+.emotion-select{flex:1 1 150px}
+.emotion-row .btn{flex:0 0 auto;align-self:stretch}
+.phrase-row input::placeholder{font-size:14.5px}
+.emotion-row .emotion-source{flex:1 1 100%}
+.clear-row{text-align:right;margin-top:6px}
+.clear-row[hidden]{display:none}
+.clear-all-btn{background:none;border:none;color:var(--ink2);font-weight:700;
+font-size:13px;padding:6px 10px;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.common-step{font-weight:900;font-size:13.5px;margin:12px 0 7px}
+.common-step span{color:var(--ink2);font-size:12px;font-weight:700;margin-left:7px}
+.genre-chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip.genre-chip.sel{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.chip.genre-chip.sel .pri{color:#ffe3bd}
+.common-list{display:flex;flex-wrap:wrap;gap:7px}
+.common-list.has-genre{max-height:248px;overflow-y:auto;padding:10px;
+border:2px solid var(--line);border-radius:14px;background:var(--card2)}
+.common-chips{margin-top:2px}
+
+/* ===== 共通タグの識別（オレンジ＋「共通」バッジ） ===== */
+.common-badge{flex:0 0 auto;display:inline-flex;align-items:center;
+background:var(--accent);color:#fff;font-size:10.5px;font-weight:900;
+border-radius:999px;padding:2px 7px;line-height:1.35;letter-spacing:.04em;white-space:nowrap}
+.chip.common-tag{background:#fde6bd;border-color:var(--accent);color:#7a4510}
+.chip.common-tag .pri{color:var(--accent-d)}
+.chip.common-tag .mark{color:var(--accent-d)}
+.chip.copy-chip.common-tag{background:#fde6bd;border-color:var(--accent)}
+.chip.copy-chip.common-tag .order{background:var(--accent-d)}
+.chip.copy-chip .copy-main{flex-wrap:wrap;row-gap:3px}
+.chip.copy-chip.common-tag.copied{background:var(--green-bg);border-color:var(--green);color:#145c31}
+.chip.copy-chip.common-tag.copied .order{background:var(--green)}
+
+/* ===== ほかの候補：押して1個コピー ===== */
+.chip.candidate-chip.copied{background:var(--green-bg);border-color:var(--green);color:#145c31}
+.chip.candidate-chip.copied .pri{color:#3d8a5c}
+.chip.candidate-chip .copy-state{
+font-size:11px;font-weight:900;color:#fff;background:var(--green);
+border:1.5px solid var(--green);border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+/* ===== コピー済みリセット ===== */
+.reset-copied-row{display:flex;justify-content:flex-end;margin-top:12px}
+.reset-copied-btn{border:2px solid var(--line2);background:#fff;border-radius:999px;
+padding:7px 16px;font-weight:800;font-size:13.5px;color:var(--ink);min-height:40px;
+box-shadow:0 2px 0 rgba(146,104,52,.25)}
+.reset-copied-btn:active{transform:translateY(2px);box-shadow:none}
+
+/* ===== ①画像は固定パネル、②以下がその下をスクロール ===== */
+#image-headers{display:contents}
+.sec-image-panel{display:none;position:sticky;top:8px;z-index:30;
+background:var(--card);border:2px solid var(--line2);border-radius:var(--radius);
+box-shadow:var(--shadow);padding:12px 14px 13px;margin-bottom:12px}
+.sec-image-panel.active{display:block}
+.stamp{overflow:visible}
+.stamp>.sec:first-child{border-radius:16px 16px 0 0}
+.stamp>.sec:last-child{border-radius:0 0 16px 16px}
+
+/* ===== 最後のページで▶を押すと空ページ追加（＋バッジで示す） ===== */
+.mini-btn,.pager-btn{position:relative}
+.mini-btn.add-next{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.mini-btn.add-next::after,.pager-btn.add-next::after{content:"+";position:absolute;
+top:-8px;right:-8px;width:19px;height:19px;border-radius:50%;background:var(--green);
+color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;
+border:2px solid var(--card);line-height:1}
+.pager-btn.add-next{border-color:var(--accent);color:var(--accent-d)}
+
+/* ===== 一番下のオールリセット ===== */
+.all-reset-wrap{margin:26px 0 6px;text-align:center}
+.all-reset-btn{display:block;width:100%;max-width:440px;margin:0 auto;
+border:2px solid #d8a08e;background:var(--card);color:#a34a32;border-radius:999px;
+padding:13px 20px;font-weight:900;font-size:15.5px;min-height:52px;
+box-shadow:0 2px 0 rgba(146,104,52,.25)}
+.all-reset-btn:active{transform:translateY(2px);box-shadow:none}
+.all-reset-btn.confirm{background:#b3543f;border-color:#8f3d2c;color:#fff}
+.all-reset-note{color:var(--ink2);font-size:12.5px;font-weight:600;line-height:1.6;margin:8px 0 0}
+
+/* ===== セリフのクリアボタン（入力欄の中の×、文字があるときだけ出す） ===== */
+.phrase-wrap{position:relative;flex:1;min-width:0;display:flex}
+.phrase-wrap input{flex:1;width:100%}
+.phrase-wrap:has(.phrase-clear:not([hidden])) input{padding-right:50px}
+.phrase-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+width:36px;height:36px;min-height:36px;border-radius:50%;border:none;
+background:rgba(179,84,63,.12);color:#b3543f;font-weight:900;font-size:18px;
+display:grid;place-items:center;padding:0;line-height:1}
+.phrase-clear[hidden]{display:none}
+.phrase-clear:active{background:rgba(179,84,63,.28)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<div class="progress" id="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
+<section class="panel empty-panel" id="empty" aria-labelledby="h-upload">
+<div class="sec-head"><span class="num">1</span><span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><h1 id="h-upload">画像</h1></div>
+<div class="stamp-top">
+<div class="thumb" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></div>
+<div class="stamp-meta">
+<div class="empty-text">スタンプ画像をインポート</div>
+<div class="empty-sub">複数枚・ZIPも選べます。ドロップや貼り付けでも入ります。セリフを読み取って、感情とタグ9個を提案します。</div>
+<button class="btn primary small import-btn" id="import-empty" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>インポート</button>
+</div>
+</div>
+<div class="direct-sec">
+<div class="sec-head"><span class="num">2</span><span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg></span><h3>セリフ</h3></div>
+<div class="phrase-row"><span class="phrase-wrap"><input type="text" id="direct-input" placeholder="画像がなくても直接入力出来ます" aria-label="セリフを直接入力"><button class="phrase-clear" id="direct-clear" type="button" aria-label="セリフをクリア" title="セリフをクリア" hidden>×</button></span><button class="btn small" id="direct-btn" type="button">タグ更新</button></div>
+<p class="hint">画像がなくても直接入力出来ます。セリフを入力して「タグ更新」を押すと、感情とタグ9個を提案します。</p>
+</div>
+</section>
+
+<div id="image-headers"></div>
+<div class="cards" id="cards"></div>
+
+<div class="pager bottom" id="pager-bottom" hidden>
+<button type="button" class="pager-btn" data-nav="-1" aria-label="前のスタンプへ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg><span class="pager-btn-label">前の1枚</span></button>
+<div class="pager-mid"><span class="pager-count"></span></div>
+<button type="button" class="pager-btn" data-nav="1" aria-label="次のスタンプへ"><span class="pager-btn-label">次の1枚</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5 7 7-7 7"/></svg></button>
+</div>
+
+<section class="panel common-panel" aria-labelledby="h-common">
+<div class="panel-head">
+<span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7Z"/></svg></span>
+<h2 id="h-common">全スタンプ共通のタグ</h2>
+</div>
+<p class="sub">動物名など、全部のスタンプに入れたいタグ（任意）。まずジャンルを選んで、一覧から押してください。選ぶと各スタンプの9個の先頭に入ります。1枚だけ外すこともできます。</p>
+<div class="common-step">1. ジャンルを選ぶ</div>
+<div class="genre-chips" id="common-genres"></div>
+<div class="common-step">2. タグ一覧から選ぶ</div>
+<div class="common-list" id="common-list"></div>
+<div class="common-step">選んだ共通タグ<span>押して外す</span></div>
+<div class="common-chips" id="common-chips"></div>
+</section>
+
+<p class="foot">タグ候補はLINE Creators Marketのタグ一覧（570個）から選んでいます。括弧内の数字は一覧にあった優先度の数字です。<br>感情はセリフの言葉から判定します。「！」は驚き、「？」は疑問、💡はなるほど、ハートは好き、効果線は楽しい、のように、画像やセリフの記号も読み取って最初の候補に自動で入れます（ハートと電球は画像の色からも探します）。違うときはプルダウンで変えて「タグ更新」を押してください。</p>
+<div class="all-reset-wrap">
+<button class="all-reset-btn" id="all-reset" type="button">オールリセット</button>
+<p class="all-reset-note">取り込んだ画像と入力をすべて消して、初期状態に戻します。</p>
+</div>
+<input type="file" id="file-import" accept="image/*,.zip,application/zip" multiple hidden>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ===== タグ一覧データ（カテゴリ:タグ名+優先度数字） ===== */
+var RAW_TAGS = `会話:ちょっと待った8,偉い7,どうぞ8,無理しないで8,気をつけて8,会いたい8,終わった8,いえいえ8,タピる8,まだ？8,ゆっくり8,難しい8,わからない8,お大事に8,メシウマ7,じゃーん8,そうなの？8,何か？8,え？8,うんうん4,間違いない8,任せろ8,そっか8,もちろん8,よし7,ねぇねぇ8,おお8,違う8,お手数おかけします8,終わった？8,ワンチャン8,大変8,早く8,確かに8,どこ？8,それで？8,そうそう8,どうしたの？8,安心した7,おーい8,密です8,やっほー8,任せた6,すみません8,バイバイ8,すごい8,半端ない5,だめ8,NG3,了解7,承認3,承知2,さすが5,お見事6,やるね3,いいなー7,いただきます7,ごちそうさま7,やった8,じゃあね6,構って7,バカな6,なんと6,あらま7,えー5,げっ7,許さない7,きたー6,ありがとう8,どういたしまして7,感謝6,助かる5,お願いします8,がっかり7,ちーん4,ごめんなさい5,またね3,素晴らしい6,NO8,YES8,忙しい8,はーい4,OK8,いいね6,おめでとう7,こんにちは6,さようなら7,こんばんは5,おはよう7,いってらっしゃい6,おかえり4,ただいま7,いってきます7,ようこそ8,おまたせ5,待ってる8,待ってた7,おやすみ8,眠い8,よろしく7,暇8,何してる？8,おつかれさま6,愛してる8,恥ずかしい7,うける7,面白い6,恐ろしい8,引く2,無理7,心配8,まじか6,嘘6,なるほど8,ファイト7,大丈夫8,本当6,元気？8,どうしよう7,うーん8,まったり7,わかった7,わかるわかる7,かわいい8,そんな7,ありえない5,本気6,はぁ？7,いやいや7,こらー7,えっへん6,どんまい5,内緒8,ほほう6,はぁ6,問題ない4,お祝い8,しまった6,塞ぐ6,おいしい8,申し訳ない3,何でもない8,ふむふむ5,ガンバレ3,頑張る5,何故8,だるい7,うはうは4,辛い7,それな8,面倒7,真面目6,しっかり6,まさか6
+表現:よしよし8,我慢8,大げさ8,廃人8,ない8,喪失8,謙遜8,ベー8,もやもや7,賛成8,ある8,うるうる8,抜け殻8,エモイ7,空虚8,！！8,！？8,アホ8,ラッキー6,わいわい6,照れる6,てへ2,ハレルヤ7,フフフ7,えへへ8,プププ7,ぺろ6,ガクブル6,びっくり6,ゾクゾク4,呆然8,唖然5,無念3,ドキドキ6,こっそり8,キュート4,ゆるい6,復活7,シュール8,ちゃらい7,衝撃6,ひそひそ8,しんどい6,気合7,きらきら8,元気8,緊急8,ひやひや8,限界7,残念8,断る7,疲れた7,どんより6,ハート8,ショック5,もぐもぐ8,パクパク6,じゅるり8,しんみり3,ちくしょー7,チェッ8,ぷんぷん6,ピキピキ6,カチーン3,ごはん8,空腹8,腹ペコ2,わーい5,のんびり8,ラブラブ7,ピンチ7,ぐすん6,ぎくり3,あわあわ3,キョトン4,すやすや5,ぽかーん4,うきうき7,ラブリー6,プレッシャー8,カップル8,動揺5,ルンルン4,？8,オーマイガー8,もうすぐ8,しょんぼり4,ピース7,あぶない7,幸せ7,幸運7,満足8,満腹7,爆発8,ノリノリ6,キュン4,萌える6,もじもじ7,バテる4,一番8,馬鹿5,やばい5,寝る8,ワクテカ4,おろおろ6,贈る7,ダッシュ8,今行く8,逃走8,ふらふら7,隠れる8,遊ぶ8,応援7,ぺこり6,しくしく4,そわそわ5,あくび8,だらだら8,休憩8,テンパる5,イチャイチャ7,マッハ4,起きる8,目が覚める6,土下座7,チラッ5,じーっ8,ツッコミ4,謝る7,怒る8
+感情:寒い8,ぴえん7,暑い8,ジェラシー8,かっこいい8,ぼーっとする8,安心8,素敵8,気まずい8,悔しい8,楽しい8,ときめく7,泣く7,困る6,不安7,必死8,一生懸命5,最高8,好き8,笑う8,吹く5,にっこり8,悲しい8,寂しい8,怖い5,震える8,呆れる7,やれやれ7,しらける7,憂鬱7,涙7,冷静7,焦る6,甘える8,腹が立つ5,どや7,にやにや5,えーん6,ひゃっほー6,興奮6,うらやましい8,不満8,号泣7,弱った6,わくわく6,パニック4,あちゃー6,がーん4,落ちこむ8,嬉しい7,驚く8,期待8,不機嫌7,和む7,とほほ6,後悔7,感激7,へこむ5,むかつく3,いらいら6,キレる5,イエイ6
+行動:今帰る8,出勤8,退勤8,お風呂8,到着8,参る7,飲む8,勉強中8,仕事中8,出かける8,脅迫8,掃除8,買い物8,お使い8,はしゃぐ5,浮かれる5,惚れる7,慌てる8,威張る8,爆睡8,食事3,誤爆5,料理6,拍手8,慰める8,拒否5,却下6,うろうろ7,爆笑7,あたふた6,バンザイ7,落ち着く7,悩む8,急ぐ8,くすくす8,考える8,走る8,反省7,覗く8,頼む6,ぐったり8,食べる8
+春:桜5,チューリップ5,花見5,花粉症5,ひな祭り5,春休み5,卒業5,入学5,エイプリルフール5,ゴールデンウィーク5,こいのぼり5,いちご5,春8
+夏:高校野球5,夏期講習5,自由研究4,夏休みの宿題5,夏休み5,暑中見舞い3,帰省5,お盆5,ゲリラ豪雨5,雷5,台風5,ひまわり5,ビール5,アイスクリーム5,かき氷5,スイカ5,流しそうめん5,虫刺され5,ビアガーデン5,バーベキュー5,キャンプ5,水着5,泳ぐ5,海5,プール5,夏フェス4,レジャー5,浴衣5,盆踊り5,夏祭り5,花火5,風鈴5,うちわ5,扇風機5,クーラー5,水分補給5,汗5,熱中症5,夏バテ5,日焼け5,ムシムシ5,猛暑5,夏8
+秋:紅葉6,紅葉狩り6,イチョウ6,落ち葉6,どんぐり6,お月見6,栗6,焼きいも6,ぶどう6,梨6,柿6,さんま6,秋鮭6,松茸6,七五三6,ハロウィン6,カボチャ6,おばけ6,魔女6,ミイラ6,コウモリ6,仮装6,トリックオアトリート6,秋8
+冬:こたつ6,マフラー6,手袋6,みかん6,鍋6,雪6,スキー6,スノーボード6,スケート6,そり6,雪だるま6,クリスマス6,サンタクロース6,クリスマスパーティー6,クリスマスツリー6,クリスマスケーキ6,クリスマスプレゼント6,クリスマスリース6,ポインセチア6,冬休み6,冬8
+年末年始:2026-4,うま年4,あけましておめでとう4,賀正4,謹賀新年5,お正月5,元旦5,初詣5,おみくじ5,抱負5,年賀状5,初日の出5,初夢5,お年玉5,おせち5,正月太り5,今年もよろしく5,年越し5,大晦日5,よいお年を5,昨年は大変お世話になりました5,帰省中です5,カウントダウン5,除夜の鐘5,年末年始8
+動物:ネコ8,イヌ5,ウサギ5,ハムスター5,ハリネズミ5,ネズミ5,トリ5,ウシ5,ウマ5,ヒツジ5,アルパカ5,ブタ5,クマ5,コアラ5,パンダ5,キリン5,ゾウ5,ライオン5,トラ5,サル5,ゴリラ5,アザラシ5,カワウソ5,ペンギン5,イルカ5
+その他:ハグ8,雨8,メモ8,飲み会8,おしゃピク8,貧乏8,返信不要8,休み4,今8,100点8,最低8,意味不明8,合格8,パリピ8,ギャグ8,誕生日8,既読8,未読8,既読無視8,顔文字8,方言8,プレゼント8,毒舌8,真顔5,変顔8,体調不良8,神7,キス8,遅刻8,電話8,連絡8`;
+
+var CATEGORIES = [];
+var TAGS = []; /* {name, cat, pri, norm} */
+var TAG_BY_NAME = {};
+RAW_TAGS.trim().split("\n").forEach(function(line){
+var i = line.indexOf(":");
+var cat = line.slice(0, i);
+CATEGORIES.push(cat);
+line.slice(i + 1).split(",").forEach(function(tok){
+tok = tok.trim(); if(!tok) return;
+var m = tok.match(/^(.+?)-?(\d)$/);
+var name = m? m[1]: tok;
+var pri = m? parseInt(m[2], 10): 5;
+var t = { name:name, cat:cat, pri:pri, norm:normalize(name)};
+TAGS.push(t); TAG_BY_NAME[name] = t;
+});
+});
+
+/* ===== 文字の正規化（カタカナ→ひらがな、記号除去など） ===== */
+function normalize(s){
+if(!s) return "";
+s = String(s).normalize("NFKC").toLowerCase();
+s = s.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60);});
+s = s.replace(/[!！]/g, "!").replace(/[?？]/g, "?");
+s = s.replace(/[\s　、。,.・…‥:：;；「」『』（）()\[\]'"’”~〜\-_=+*\/\\|]/g, "");
+return s;
+}
+
+/* ===== 同義語・関連語グループ：キーワード → 付けるタグ ===== */
+var GROUPS = [
+[["ok","おーけー","了解","りょうかい","承知","しょうち","承認","yes","はい","はーい","うん","わかった","分かった","任せ","まかせ","了解です","りょ"],["OK","了解","承知","承認","YES","はーい","わかった","任せろ","任せた","うんうん","もちろん","問題ない"]],
+[["ありがと","感謝","助か","サンキュー","thank","お礼","ありがたい"],["ありがとう","感謝","助かる","感激","嬉しい","どういたしまして"]],
+[["どういたしまして","いえいえ","とんでもない"],["どういたしまして","いえいえ","謙遜"]],
+[["ごめん","すみません","申し訳","ゆるして","謝る","ごめんなさい","すまない"],["ごめんなさい","すみません","申し訳ない","謝る","土下座","ぺこり"]],
+[["お願い","おねがい","頼む","たのむ","ください","頼んだ"],["お願いします","頼む","ぺこり"]],
+[["おはよ","goodmorning","朝だ"],["おはよう","起きる","目が覚める","元気","朝" in TAG_BY_NAME? "朝": "おはよう"]],
+[["こんにちは","こんちは","やっほ","hello","ハロー","こんにちわ"],["こんにちは","やっほー","ようこそ"]],
+[["こんばんは","こんばんわ"],["こんばんは"]],
+[["バイバイ","ばいばい","さようなら","じゃあね","またね","bye","じゃーね"],["バイバイ","さようなら","じゃあね","またね"]],
+[["おやすみ","寝る","ねむ","眠い","すやすや","寝ます","寝たい","zzz"],["おやすみ","眠い","寝る","すやすや","あくび","爆睡"]],
+[["おかえり","ただいま"],["おかえり","ただいま","ようこそ"]],
+[["いってきます","行ってきます","いってらっしゃい","行ってらっしゃい","行ってくる"],["いってきます","いってらっしゃい","出かける"]],
+[["おつかれ","お疲れ","ご苦労","おつかれさま"],["おつかれさま","疲れた","休憩","ぐったり"]],
+[["おめでと","祝","congrat","めでたい"],["おめでとう","お祝い","バンザイ","やった"]],
+[["誕生日","バースデー","birthday"],["誕生日","おめでとう","お祝い","プレゼント"]],
+[["好き","大好き","愛して","らぶ","ラブ","ハート","キュン","love","愛"],["好き","愛してる","ハート","キュン","ラブラブ","ラブリー","ときめく","イチャイチャ","キス","萌える"]],
+[["泣","涙","ぴえん","えーん","しくしく","号泣","うるうる","ぐすん","悲し","かなし"],["泣く","涙","ぴえん","えーん","しくしく","号泣","うるうる","ぐすん","悲しい","しんみり"]],
+[["怒","ぷんぷん","キレ","腹が立","むかつ","いらいら","カチーン","ピキピキ","許さない","こら","怒った"],["怒る","ぷんぷん","キレる","腹が立つ","むかつく","いらいら","カチーン","ピキピキ","許さない","こらー","不機嫌","チェッ"]],
+[["笑","わら","爆笑","くすくす","プププ","フフフ","えへへ","うける","面白","おもしろ","www","草"],["笑う","爆笑","くすくす","プププ","フフフ","えへへ","うける","面白い","にっこり","にやにや"]],
+[["嬉し","うれし","楽しい","たのしい","やった","わーい","イエイ","ひゃっほー","幸せ","しあわせ","最高","うきうき"],["嬉しい","楽しい","やった","わーい","イエイ","ひゃっほー","幸せ","最高","うきうき","ルンルン","ノリノリ","笑う"]],
+[["びっくり","驚","まじか","なんと","あらま","げっ","まさか","衝撃","ショック","えっ","うそ","嘘"],["びっくり","驚く","まじか","なんと","あらま","げっ","まさか","衝撃","ショック","ぎくり","キョトン","ぽかーん","呆然","唖然"]],
+[["疲れ","つかれ","しんどい","だるい","ぐったり","バテ","限界","へとへと"],["疲れた","しんどい","だるい","ぐったり","バテる","限界","おつかれさま","休憩","どんより"]],
+[["お腹","腹ペコ","空腹","ごはん","食べ","いただきます","ごちそう","おいし","美味し","もぐもぐ","パクパク","食事","料理","満腹","うまい"],["空腹","腹ペコ","ごはん","食べる","いただきます","ごちそうさま","おいしい","もぐもぐ","パクパク","食事","料理","満腹"]],
+[["飲む","ビール","乾杯","飲み会","飲もう"],["飲む","ビール","飲み会","ビアガーデン"]],
+[["仕事","出勤","退勤","会議","残業","会社","働"],["仕事中","出勤","退勤","頑張る","忙しい","連絡"]],
+[["勉強","宿題","試験","テスト","合格","100点","受験"],["勉強中","合格","100点","頑張る","真面目"]],
+[["頑張","がんば","ファイト","応援","気合","やるぞ","fight"],["頑張る","ガンバレ","ファイト","応援","気合","一生懸命","必死","しっかり"]],
+[["待って","ちょっと待","待ってる","待ってた","まだ","もうすぐ","待て"],["待ってる","待ってた","ちょっと待った","まだ？","もうすぐ","おまたせ"]],
+[["早く","はやく","急ぐ","急い","ダッシュ","今行く","マッハ","走る","急げ"],["早く","急ぐ","ダッシュ","今行く","マッハ","走る","あたふた"]],
+[["今帰る","帰る","到着","着いた","出かける","帰ります"],["今帰る","到着","出かける","今行く"]],
+[["買い物","お使い","買って","買う"],["買い物","お使い"]],
+[["お金","貧乏","金欠","おかね"],["貧乏"]],
+[["体調","風邪","熱","病院","お大事","具合","病気"],["体調不良","お大事に","弱った","心配"]],
+[["暑い","あつい","猛暑","汗","熱中症","ムシムシ","夏バテ","暑"],["暑い","猛暑","汗","熱中症","ムシムシ","夏バテ","水分補給","クーラー","扇風機","うちわ","日焼け"]],
+[["寒い","さむい","雪","こたつ","マフラー","手袋","寒"],["寒い","雪","こたつ","マフラー","手袋","震える","ガクブル","冬"]],
+[["雨","傘","台風","ゲリラ豪雨","雷"],["雨","台風","ゲリラ豪雨","雷"]],
+[["かわいい","可愛い","キュート","萌え","きらきら","cute"],["かわいい","キュート","萌える","きらきら","キュン"]],
+[["かっこいい","素敵","すてき","さすが","お見事","やるね","すごい","素晴らしい","すばらしい","cool"],["かっこいい","素敵","さすが","お見事","やるね","すごい","素晴らしい","一番","どや","えっへん"]],
+[["恥ずかし","はずかし","照れ","てへ","もじもじ","赤面"],["恥ずかしい","照れる","てへ","もじもじ","えへへ"]],
+[["怖い","こわい","恐ろし","ガクブル","震える","びくびく","ひやひや","ゾクゾク"],["怖い","震える","不安","ガクブル","恐ろしい","ひやひや","あぶない","ゾクゾク"]],
+[["悔し","くやし","後悔","ちくしょー","無念"],["悔しい","後悔","ジェラシー","うらやましい","ちくしょー","無念","不満"]],
+[["どや","えっへん","自慢","じまん","すごいでしょ","すごいだろ","見て見て","みてみて"],["どや","かっこいい","えっへん","素敵","一番","すごい","さすが"]],
+[["心配","しんぱい","困る","こまる","不安","どうしよう","悩む","なやむ","あわあわ","テンパ","パニック","ピンチ","大丈夫？"],["心配","困る","不安","どうしよう","悩む","あわあわ","テンパる","パニック","ピンチ","そわそわ","おろおろ","焦る"]],
+[["大丈夫","だいじょうぶ","問題ない","安心","あんしん"],["大丈夫","問題ない","安心した","安心","ほほう"]],
+[["だめ","ダメ","ng","no","無理","むり","違う","ちがう","いや","拒否","却下","断る"],["だめ","NG","NO","無理","違う","いやいや","拒否","却下","断る","引く"]],
+[["賛成","いいね","それな","確かに","たしかに","なるほど","そうそう","わかる","同意"],["賛成","いいね","それな","確かに","なるほど","そうそう","わかるわかる","うんうん"]],
+[["何してる","どこ","何か","どうした","何故","なぜ","なんで","それで"],["何してる？","どこ？","何か？","どうしたの？","何故","それで？","？"]],
+[["内緒","ないしょ","ひそひそ","こっそり","秘密","ひみつ"],["内緒","ひそひそ","こっそり"]],
+[["電話","連絡","既読","未読","返信","メモ","れんらく"],["電話","連絡","既読","未読","既読無視","返信不要","メモ"]],
+[["プレゼント","贈る","あげる","贈り物"],["プレゼント","贈る"]],
+[["ハグ","キス","抱き"],["ハグ","キス","ラブラブ"]],
+[["お風呂","風呂","おふろ"],["お風呂"]],
+[["掃除","そうじ","片付け"],["掃除"]],
+[["遊ぶ","遊ぼ","あそぼ"],["遊ぶ","わいわい"]],
+[["パリピ","ノリノリ","わいわい","宴"],["パリピ","ノリノリ","わいわい"]],
+[["まったり","のんびり","だらだら","ゆっくり","休み","休憩","暇","ひま","ゆる"],["まったり","のんびり","だらだら","ゆっくり","休み","休憩","暇","ゆるい","和む"]],
+[["忙しい","いそがし"],["忙しい","あたふた","テンパる"]],
+[["遅刻","遅れ","おまたせ","ちこく"],["遅刻","おまたせ","急ぐ","あわあわ"]],
+[["しまった","間違","誤爆","やばい","あちゃー","がーん","反省","ミス"],["しまった","誤爆","やばい","あちゃー","がーん","反省","後悔","落ちこむ","へこむ"]],
+[["落ちこ","へこ","後悔","残念","ざんねん","がっかり","ちーん","しょんぼり","憂鬱","どんより","辛い","つらい"],["落ちこむ","へこむ","後悔","残念","がっかり","ちーん","しょんぼり","憂鬱","どんより","不機嫌","辛い"]],
+[["ジェラシー","うらやまし","いいなー","妬"],["ジェラシー","うらやましい","いいなー"]],
+[["寂し","さみし","会いたい","あいたい","構って","かまって","ひとりぼっち","一人ぼっち"],["寂しい","会いたい","構って","しくしく","落ちこむ","へこむ"]],
+[["考える","うーん","ふむふむ","ほほう","考え"],["考える","うーん","ふむふむ","ほほう","真面目"]],
+[["覗く","のぞく","隠れる","チラッ","じーっ"],["覗く","隠れる","チラッ","じーっ","こっそり"]],
+[["走る","逃走","ダッシュ","逃げ"],["走る","逃走","ダッシュ"]],
+[["拍手","バンザイ","ピース","ぱちぱち"],["拍手","バンザイ","ピース"]],
+[["変顔","真顔","ベー","ぺろ","顔文字","ギャグ","ツッコミ","アホ","馬鹿","ばか"],["変顔","真顔","ベー","ぺろ","顔文字","ギャグ","ツッコミ","アホ","馬鹿"]],
+[["元気","げんき"],["元気","元気？","うきうき"]],
+[["よろしく","宜しく"],["よろしく","ぺこり"]],
+[["お久しぶり","ひさしぶり","久しぶり"],["ようこそ","やっほー","会いたい"]],
+[["がんばれ","ガンバレ"],["ガンバレ","頑張る","ファイト","応援"]],
+[["無理しないで","無理するな"],["無理しないで","ゆっくり","心配"]],
+[["気をつけて","気をつけ"],["気をつけて","心配","いってらっしゃい"]],
+[["ゆっくり"],["ゆっくり","まったり","のんびり"]],
+[["難しい","むずかしい"],["難しい","困る","悩む"]],
+[["わからない","分からない","わかんない"],["わからない","うーん","困る"]],
+[["大変","たいへん"],["大変","あたふた","困る"]],
+[["終わった","おわった","終了"],["終わった","終わった？","ちーん"]],
+[["すみません"],["すみません","ごめんなさい","申し訳ない"]],
+[["本当","ほんと","本気","まじ"],["本当","本気","まじか","確かに"]],
+[["ありえない","信じられない"],["ありえない","まさか","びっくり","驚く"]],
+[["おいしい","美味しい","うまい"],["おいしい","もぐもぐ","パクパク","満足"]],
+[["満足","まんぞく","満腹"],["満足","満腹","幸せ"]],
+[["ラッキー","幸運","こううん"],["ラッキー","幸運","幸せ"]],
+[["神","かみ"],["神","素晴らしい","さすが"]],
+[["意味不明","意味わかんない"],["意味不明","わからない","はぁ？"]],
+[["最低","さいてい"],["最低","毒舌","不機嫌"]],
+[["毒舌"],["毒舌","最低"]],
+[["方言"],["方言"]],
+[["今すぐ","いますぐ","今だよ","いまだよ","今行く","いまいく","今帰る","いまかえる"],["今","今行く","今帰る","早く"]],
+/* 動物 */
+[["ねこ","猫","にゃん","にゃー","にゃ"],["ネコ","かわいい","キュート"]],
+[["いぬ","犬","わん","ワン"],["イヌ","かわいい"]],
+[["うさぎ","兎","ぴょん"],["ウサギ","かわいい"]],
+[["ハムスター"],["ハムスター","かわいい"]],
+[["はりねずみ","ハリネズミ"],["ハリネズミ"]],
+[["ねずみ","ネズミ","ちゅー"],["ネズミ"]],
+[["鳥","ひよこ","ぴよ"],["トリ"]],
+[["牛","モー"],["ウシ"]],
+[["馬"],["ウマ"]],
+[["ひつじ","羊"],["ヒツジ"]],
+[["アルパカ"],["アルパカ"]],
+[["ぶた","豚"],["ブタ"]],
+[["くま","熊"],["クマ"]],
+[["コアラ"],["コアラ"]],
+[["パンダ"],["パンダ","かわいい"]],
+[["キリン","きりん"],["キリン"]],
+[["象"],["ゾウ"]],
+[["ライオン"],["ライオン"]],
+[["虎"],["トラ"]],
+[["猿"],["サル"]],
+[["ゴリラ"],["ゴリラ"]],
+[["アザラシ","あざらし"],["アザラシ"]],
+[["カワウソ","かわうそ"],["カワウソ"]],
+[["ペンギン","ぺんぎん"],["ペンギン"]],
+[["イルカ","いるか"],["イルカ"]],
+/* 季節 */
+[["春","桜","さくら","花見","チューリップ","花粉","卒業","入学","ひな祭り","こいのぼり","いちご","ゴールデンウィーク"],["春","桜","花見","チューリップ","花粉症","卒業","入学","ひな祭り","こいのぼり","いちご","ゴールデンウィーク","春休み"]],
+[["夏","海","プール","花火","スイカ","かき氷","アイスクリーム","アイス","ひまわり","浴衣","夏祭り","盆踊り","キャンプ","バーベキュー","水着","泳ぐ","風鈴","お盆","夏休み"],["夏","海","プール","花火","スイカ","かき氷","アイスクリーム","ひまわり","浴衣","夏祭り","盆踊り","キャンプ","バーベキュー","水着","泳ぐ","風鈴","お盆","夏休み"]],
+[["秋","紅葉","ハロウィン","カボチャ","おばけ","魔女","トリックオアトリート","お月見","栗","焼きいも","ぶどう","梨","柿","さんま","松茸","七五三","どんぐり","落ち葉","イチョウ"],["秋","紅葉","ハロウィン","カボチャ","おばけ","魔女","トリックオアトリート","お月見","栗","焼きいも","ぶどう","梨","柿","さんま","松茸","七五三","どんぐり","落ち葉","イチョウ","紅葉狩り"]],
+[["冬","雪","クリスマス","サンタ","こたつ","みかん","鍋","スキー","スノーボード","スケート","そり","雪だるま","マフラー","手袋","冬休み"],["冬","雪","クリスマス","サンタクロース","こたつ","みかん","鍋","スキー","スノーボード","スケート","そり","雪だるま","マフラー","手袋","冬休み","クリスマスツリー","クリスマスプレゼント"]],
+[["あけましておめでとう","あけおめ","賀正","謹賀新年","お正月","元旦","初詣","おみくじ","年賀状","お年玉","おせち","大晦日","よいお年を","カウントダウン","除夜の鐘","うま年","2026","年末年始","今年もよろしく"],["あけましておめでとう","賀正","謹賀新年","お正月","元旦","初詣","おみくじ","年賀状","お年玉","おせち","大晦日","よいお年を","カウントダウン","除夜の鐘","うま年","2026","年末年始","今年もよろしく","初日の出","初夢"]]
+];
+/* キーワードを正規化しておく */
+GROUPS.forEach(function(g){ g[0] = g[0].map(normalize).filter(Boolean);});
+
+/* ===== 連想：セリフにその言葉は無くても、意味から連想できるタグ =====
+例：「尽くせ」→「構って」。方向が大事なので、要求する側（尽くせ／褒めて／許して）と
+応える側（尽くします／えらいね／許してやる）は分けて書く。
+キーワードは活用の語幹寄りにして、OCRで途中までしか読めなくても拾えるようにする */
+var ASSOCIATIONS = [
+/* 尽くせ・世話しろ（要求する側＝構ってほしい） */
+[["尽くせ","尽くしなさい","尽くしてよ","つくせ","お仕えしろ","仕えよ","仕えなさい","奉仕しろ","世話しろ","世話してよ","面倒見て","めんどうみて","かしずけ","かしずいて"],
+ ["構って","甘える","威張る","どや","ねぇねぇ","会いたい","寂しい"]],
+/* 崇拝・独裁・王様 */
+[["崇めよ","崇めなさい","あがめよ","ひれ伏せ","ひれふせ","跪け","ひざまずけ","下僕","げぼく","下民","愚民","庶民よ","平民よ","民よ","絶対服従","服従しろ","従え","したがえ","逆らうな","反逆者","わしに","余に","我に続け","王の命令","女王の命令","陛下","殿下","王様だ","女王様だ","おうさまだ","じょおうさまだ"],
+ ["威張る","どや","構って","甘える","一番","かっこいい","脅迫"]],
+/* 貢げ・よこせ・働け */
+[["貢げ","みつげ","献上","けんじょう","捧げよ","ささげよ","差し出せ","さしだせ","よこせ","寄こせ","おやつをくれ","おやつくれ","お金くれ","金よこせ","払え","はらえ","稼げ","かせげ","働け","はたらけ"],
+ ["構って","威張る","どや","甘える","脅迫","お願いします","頼む"]],
+/* 構って・相手して */
+[["構って","かまって","相手して","あいてして","遊んで","あそんで","遊べ","あそべ","こっち見て","こっちみて","こっち向いて","ねえねえ","ねーねー","ちょっかい","かまってちゃん","放置しないで","ほったらかし","無視しないで","むししないで"],
+ ["構って","ねぇねぇ","寂しい","会いたい","甘える","遊ぶ","おーい"]],
+/* 甘えたい・なでて・抱っこして */
+[["甘えたい","あまえたい","甘やかせ","甘やかして","あまやかして","抱っこして","だっこして","抱っこしろ","撫でて","なでて","撫でよ","なでよ","なでなでして","ぎゅーして","ぎゅっとして","くっつきたい","そばにいて","そばにいろ","離れないで","はなれないで","愛でよ","可愛がれ","かわいがれ","可愛がって","かわいがって","ちやほや"],
+ ["甘える","構って","ハグ","好き","ハート","よしよし","かわいい"]],
+/* 褒めて・認めて（承認欲求） */
+[["褒めろ","ほめろ","褒めて","ほめて","褒めよ","ほめよ","褒めなさい","認めろ","みとめろ","認めて","みとめて","すごいって言って","えらいって言って","頑張ったでしょ","がんばったでしょ","できたよ見て","見て見て","みてみて","ほら見て","ほらみて","どうだい","自慢しちゃう"],
+ ["構って","甘える","どや","期待","えっへん","一番","すごい"]],
+/* 仕える側（尽くします・ご主人様） */
+[["尽くします","つくします","お仕えします","お仕えいたします","仕えます","お世話します","お世話いたします","お任せください","おまかせください","ご主人様","主人様","お嬢様","姫様","執事","メイド"],
+ ["謙遜","ぺこり","よろしく","一生懸命","かわいい","お願いします","真面目"]],
+/* 感謝しろ・恩に着よ */
+[["感謝しろ","かんしゃしろ","ありがたく思え","ありがたがれ","恩に着よ","恩に着ろ","お礼を言え","礼を言え","頭を下げろ","あたまをさげろ"],
+ ["威張る","どや","構って","えっへん","一番","脅迫","甘える"]],
+/* 謝れ・土下座しろ */
+[["謝れ","あやまれ","土下座しろ","どげざしろ","謝罪しろ","しゃざいしろ","許しを請え","ゆるしをこえ","反省しろ","はんせいしろ"],
+ ["威張る","怒る","脅迫","土下座","許さない","こらー","どや"]],
+/* 許してやる（許す側） */
+[["許してやる","ゆるしてやる","許してあげる","ゆるしてあげる","特別に許す","とくべつにゆるす","今回は許す","こんかいはゆるす","仕方ないな","しかたないな","しょうがないな","大目に見てやる","おおめにみてやる"],
+ ["どや","威張る","やれやれ","冷静","甘える","構って","えっへん"]],
+/* ツンデレ・照れ隠し */
+[["別に好きじゃない","べつにすきじゃない","勘違いしないで","かんちがいしないで","あんたのためじゃない","あなたのためじゃない","仕方なく","しかたなく","ふんっ","ぷいっ","知らないもん","しらないもん","勝手にすれば","かってにすれば","興味ない","きょうみない","どうでもいい","どーでもいい"],
+ ["照れる","しらける","やれやれ","不機嫌","チェッ","好き","かわいい"]],
+/* 嫉妬・独占欲 */
+[["私だけ見て","わたしだけみて","俺だけ見て","おれだけみて","僕だけ見て","ぼくだけみて","他の人と","ほかのひとと","浮気","うわき","嫉妬","しっと","独占","どくせん","束縛","そくばく","離さない","はなさない","私のもの","わたしのもの","俺のもの","おれのもの","他の子","ほかのこ"],
+ ["ジェラシー","好き","構って","寂しい","愛してる","ハート","不満"]],
+/* 告白・恋愛 */
+[["付き合って","つきあって","告白","こくはく","一目惚れ","ひとめぼれ","惚れた","ほれた","恋してる","こいしてる","結婚して","けっこんして","嫁に来て","よめにきて","キスしたい","ちゅーしたい","ちゅうしたい"],
+ ["好き","愛してる","ときめく","ハート","キュン","ドキドキ","照れる"]],
+/* 忘れないで・ずっと一緒 */
+[["忘れないで","わすれないで","離れ離れ","はなればなれ","お別れ","おわかれ","思い出して","おもいだして","ずっと一緒","ずっといっしょ","さよならは言わない"],
+ ["寂しい","会いたい","涙","しんみり","好き","ハート","泣く"]],
+/* 味方だよ・励まし */
+[["味方だよ","みかただよ","味方だから","一人じゃない","ひとりじゃない","そばにいるよ","そばにいるから","ついてるよ","大丈夫だよ","だいじょうぶだよ","無理しないでね","休んでいいよ","やすんでいいよ","応援してる","おうえんしてる","信じてる","しんじてる","できるよ","いけるよ","きっと大丈夫"],
+ ["応援","慰める","大丈夫","安心","無理しないで","よしよし","頑張る"]],
+/* 慰め・褒める側 */
+[["えらいね","偉いね","えらいぞ","偉いぞ","よく頑張った","よくがんばった"],
+ ["偉い","拍手","さすが","慰める","よしよし","応援","やるね"]],
+[["泣かないで","なかないで","元気出して","げんきだして","よしよししてあげる","慰めてあげる","なぐさめて","辛かったね","つらかったね","頑張ったね","がんばったね"],
+ ["慰める","よしよし","偉い","拍手","さすが","元気","応援"]],
+/* 怒り・威圧 */
+[["覚えてろ","おぼえてろ","許さん","ゆるさん","仕返し","しかえし","復讐","ふくしゅう","怒ったぞ","おこったぞ","怒ってる","おこってる","激おこ","げきおこ","ぶちギレ","ぶちぎれ","キレた","きれた","黙れ","だまれ","うるさい","うるせえ","静かにしろ","しずかにしろ"],
+ ["怒る","許さない","脅迫","ぷんぷん","キレる","腹が立つ","こらー"]],
+/* 煽り・挑発 */
+[["ざまぁ","ざまあ","ざまーみろ","ぷぷっ","かかってこい","かかって来い","できるもんなら","やれるもんなら","弱いな","よわいな","ヘタクソ","へたくそ","下手くそ","負け犬","まけいぬ"],
+ ["毒舌","どや","にやにや","笑う","威張る","一番","吹く"]],
+/* 仕事・社畜 */
+[["残業","ざんぎょう","終電","しゅうでん","社畜","しゃちく","上司","じょうし","会議中","かいぎちゅう","仕事終わらない","しごとおわらない","働きたくない","はたらきたくない","出社","しゅっしゃ","退社","たいしゃ","給料日","きゅうりょうび","ボーナス","有給","ゆうきゅう","月曜日","げつようび","金曜日","きんようび"],
+ ["仕事中","出勤","退勤","忙しい","疲れた","頑張る","休み"]],
+/* 逃避・休みたい */
+[["帰りたい","かえりたい","逃げたい","にげたい","現実逃避","げんじつとうひ","引きこもり","ひきこもり","布団から出たくない","ふとんからでたくない","休みたい","やすみたい","何もしたくない","なにもしたくない","動きたくない","うごきたくない","家から出たくない"],
+ ["休み","だらだら","廃人","疲れた","寝る","まったり","のんびり"]],
+/* 睡眠欲・二度寝 */
+[["寝たい","ねたい","眠すぎ","ねむすぎ","二度寝","にどね","あと5分","あと５分","起きられない","おきられない","徹夜","てつや","夜更かし","よふかし","寝不足","ねぶそく","昼寝","ひるね"],
+ ["眠い","寝る","爆睡","あくび","すやすや","だらだら","疲れた"]],
+/* 食欲・おやつ */
+[["お腹空いた","おなかすいた","腹減った","はらへった","食べたい","たべたい","おやつちょうだい","おやつください","おやつくれ","甘いもの食べたい","スイーツ食べたい","ご飯まだ","ごはんまだ","おかわり","食べ過ぎた","たべすぎた","満腹だ","まんぷくだ"],
+ ["空腹","腹ペコ","ごはん","食べる","もぐもぐ","満腹","おいしい"]],
+/* お金・課金・ガチャ */
+[["お金ない","おかねない","金欠","きんけつ","節約","せつやく","散財","さんざい","課金","かきん","ガチャ","がちゃ","天井","てんじょう","爆死","ばくし","給料入った","お小遣い","おこづかい"],
+ ["貧乏","買い物","悩む","困る","やばい","がっかり","期待"]],
+/* 推し活・尊い */
+[["推し","尊い","とうとい","推し活","おしかつ","沼に落ちた","ぬまにおちた","参戦","さんせん","ライブ行きたい","推しが尊い","神すぎる","かみすぎる"],
+ ["好き","萌える","キュン","ハート","感激","きらきら","興奮"]],
+/* 体調不良 */
+[["頭痛い","あたまいたい","頭が痛い","腰痛い","こしがいたい","腰が痛い","肩こり","かたこり","お腹痛い","おなかいたい","熱がある","ねつがある","風邪引いた","かぜひいた","具合悪い","ぐあいわるい","体調悪い","たいちょうわるい","病院行く","びょういんいく","痛いよ","いたいよ"],
+ ["体調不良","お大事に","弱った","心配","疲れた","休み","困る"]],
+/* 失敗・詰んだ */
+[["やらかした","ミスった","みすった","詰んだ","つんだ","オワタ","おわた","終わったわ","おわったわ","やっちまった","失敗した","しっぱいした","間違えた","まちがえた","忘れてた","わすれてた","寝坊した","ねぼうした"],
+ ["しまった","終わった","がーん","あちゃー","後悔","反省","落ちこむ"]],
+/* 勝利・制覇 */
+[["勝った","かった","優勝","ゆうしょう","制覇","せいは","征服","せいふく","世界征服","せかいせいふく","支配した","しはいした","最強だ","さいきょうだ","無敵だ","むてきだ","天下取った","てんかとった"],
+ ["一番","どや","やった","最高","かっこいい","バンザイ","拍手"]],
+/* 敗北 */
+[["負けた","まけた","敗北","はいぼく","勝てない","かてない","完敗","かんぱい","力及ばず","ちからおよばず"],
+ ["悔しい","無念","へこむ","落ちこむ","ちくしょー","残念","がっかり"]],
+/* ツッコミ */
+[["なんでやねん","ちゃうやろ","おいおい","まてまて","待て待て","ちょっと待って","ちょっとまって","え待って","えまって","ツッコミ","つっこみ","ボケて","ぼけて"],
+ ["ツッコミ","ちょっと待った","え？","はぁ？","呆れる","笑う","びっくり"]],
+/* 共感・わかりみ */
+[["わかりみ","激しく同意","げきしくどうい","共感","きょうかん","同じ気持ち","おなじきもち","それはある","あるある","首がもげる","くびがもげる"],
+ ["それな","わかるわかる","賛成","確かに","うんうん","なるほど","いいね"]],
+/* 連絡して・返信して */
+[["返信して","へんしんして","返事して","へんじして","電話して","でんわして","連絡して","れんらくして","既読つけて","きどくつけて","LINEして","ラインして","メッセージして"],
+ ["連絡","電話","既読","未読","待ってる","ねぇねぇ","構って"]],
+/* 約束 */
+[["約束だよ","やくそくだよ","約束して","やくそくして","絶対だよ","ぜったいだよ","指切り","ゆびきり","守ってね","まもってね","破らないで","やぶらないで"],
+ ["期待","本気","待ってる","お願いします","真面目","しっかり","ハート"]],
+/* 待ち合わせ・遅刻しそう */
+[["待ち合わせ","まちあわせ","もう着く","もうつく","あと少しで着く","今向かってる","いまむかってる","遅れてごめん","おくれてごめん","遅刻しそう","ちこくしそう","先に行ってて","さきにいってて"],
+ ["待ってる","もうすぐ","今行く","遅刻","おまたせ","急ぐ","あわあわ"]],
+/* 帰宅した */
+[["帰ったよ","かえったよ","家に着いた","いえについた","着いたよ","ついたよ","帰宅した","きたくした","ただいま帰りました"],
+ ["ただいま","おかえり","到着","今帰る","おつかれさま","安心","まったり"]],
+/* 出かける */
+[["行ってくるね","いってくるね","出かけてくる","でかけてくる","出発する","しゅっぱつする","行ってきますね"],
+ ["いってきます","出かける","いってらっしゃい","気をつけて","元気","ダッシュ","今行く"]],
+/* 買い物欲 */
+[["欲しいもの","ほしいもの","買いたい","かいたい","買っちゃった","かっちゃった","新作買った","しんさくかった","お買い物行く","買い物行く","かいものいく"],
+ ["買い物","お使い","期待","わくわく","嬉しい","幸せ","貧乏"]],
+/* 勉強・試験 */
+[["試験勉強","しけんべんきょう","テスト勉強","てすとべんきょう","宿題終わらない","しゅくだいおわらない","勉強しなきゃ","べんきょうしなきゃ","合格した","ごうかくした","不合格","ふごうかく","赤点","あかてん","満点","まんてん"],
+ ["勉強中","合格","100点","頑張る","真面目","悩む","困る"]],
+/* 運動・ダイエット */
+[["筋トレ","きんとれ","ダイエット","だいえっと","痩せたい","やせたい","運動しなきゃ","うんどうしなきゃ","走ってきた","はしってきた","ジム行く","じむいく","体重増えた","たいじゅうふえた"],
+ ["頑張る","気合","一生懸命","走る","疲れた","本気","元気"]],
+/* 自撮り・盛れた */
+[["自撮り","じどり","盛れた","もれた","写真撮って","しゃしんとって","写メ","しゃめ","映え","ばえ","インスタ映え"],
+ ["かわいい","きらきら","ピース","どや","素敵","一番","キュート"]],
+/* ゲーム */
+[["ゲームしよう","げーむしよう","対戦しよう","たいせんしよう","協力プレイ","きょうりょくぷれい","レベル上げ","れべるあげ","クリアした","くりあした","ラスボス","らすぼす","リスポーン"],
+ ["遊ぶ","わいわい","楽しい","必死","興奮","やった","一番"]],
+/* 飲み会・乾杯 */
+[["乾杯しよう","かんぱいしよう","飲みに行こう","のみにいこう","酔っ払った","よっぱらった","酔った","よった","二日酔い","ふつかよい","ビール飲みたい","お酒飲みたい","おさけのみたい"],
+ ["飲み会","飲む","ビール","わいわい","楽しい","ノリノリ","疲れた"]],
+/* 旅行・温泉 */
+[["旅行行きたい","りょこういきたい","温泉行きたい","おんせんいきたい","温泉入った","おんせんはいった","帰省する","きせいする","実家帰る","じっかかえる","観光してる","かんこうしてる"],
+ ["出かける","わくわく","楽しい","帰省","まったり","のんびり","幸せ"]],
+/* 掃除・片付け */
+[["掃除した","そうじした","片付けた","かたづけた","断捨離","だんしゃり","部屋汚い","へやきたない","大掃除","おおそうじ"],
+ ["掃除","頑張る","満足","疲れた","真面目","しっかり","やった"]],
+/* 料理した */
+[["料理した","りょうりした","作ってみた","つくってみた","手作り","てづくり","美味しくできた","おいしくできた","味見して","あじみして","ご飯作った","ごはんつくった"],
+ ["料理","おいしい","ごはん","食べる","いただきます","満足","どや"]],
+/* もふもふ・肉球 */
+[["もふもふ","肉球","にくきゅう","猫吸い","ねこすい","けもけも","ふわふわ","もちもち","ぷにぷに"],
+ ["かわいい","キュート","萌える","キュン","ハート","きらきら","幸せ"]],
+/* ぼっち・人見知り */
+[["ぼっち","一人ぼっち","ひとりぼっち","陰キャ","いんきゃ","人見知り","ひとみしり","コミュ障","こみゅしょう","友達いない","ともだちいない","ぼっち飯","ぼっちめし"],
+ ["寂しい","構って","しくしく","落ちこむ","へこむ","しょんぼり","憂鬱"]],
+/* 自虐・廃人 */
+[["廃人だ","はいじんだ","ダメ人間","だめにんげん","クズだ","くずだ","ゴミだ","ごみだ","何もできない","なにもできない","自分が嫌い","じぶんがきらい"],
+ ["廃人","落ちこむ","へこむ","憂鬱","どんより","抜け殻","空虚"]],
+/* 秘密・内緒 */
+[["ここだけの話","ここだけのはなし","秘密だよ","ひみつだよ","内緒だよ","ないしょだよ","誰にも言わないで","だれにもいわないで","オフレコ","おふれこ"],
+ ["内緒","ひそひそ","こっそり","チラッ","じーっ","ドキドキ","真面目"]],
+/* 期待・待ちきれない */
+[["楽しみすぎる","たのしみすぎる","待ちきれない","まちきれない","ワクワクする","わくわくする","ドキドキする","どきどきする","早く来ないかな","はやくこないかな"],
+ ["期待","わくわく","ワクテカ","うきうき","ドキドキ","そわそわ","楽しい"]],
+/* 緊張・不安 */
+[["緊張する","きんちょうする","緊張してる","きんちょうしてる","不安だ","ふあんだ","心配だ","しんぱいだ","落ち着かない","おちつかない","そわそわする"],
+ ["不安","心配","ドキドキ","そわそわ","あわあわ","落ち着く","困る"]],
+/* 助けて・手伝って */
+[["助けて","たすけて","救って","すくって","手伝って","てつだって","教えてほしい","おしえてほしい","教えてください","おしえてください","力貸して","ちからかして","お願い聞いて","おねがいきいて"],
+ ["お願いします","頼む","困る","ピンチ","心配","ぺこり","助かる"]],
+/* 断り・限界 */
+[["キャパオーバー","きゃぱおーばー","限界だ","げんかいだ","もう無理だ","もうむりだ","無理です","むりです","できません","出来ません","引き受けられない","ひきうけられない","勘弁して","かんべんして"],
+ ["無理","限界","断る","拒否","却下","困る","疲れた"]],
+/* 暇・退屈 */
+[["暇だ","ひまだ","暇すぎる","ひますぎる","退屈だ","たいくつだ","やることない","やる事ない","暇つぶし","ひまつぶし","誰か遊ぼ","だれかあそぼ"],
+ ["暇","構って","遊ぶ","ぼーっとする","だらだら","まったり","ねぇねぇ"]],
+/* 忙しい・後で連絡 */
+[["手が離せない","てがはなせない","後で連絡する","あとでれんらくする","後で返信する","あとでへんしんする","今忙しい","いまいそがしい","バタバタしてる","ばたばたしてる"],
+ ["忙しい","あたふた","連絡","返信不要","待ってる","テンパる","急ぐ"]],
+/* 後回し・明日から */
+[["明日やる","あしたやる","明日から本気出す","あしたからほんきだす","後回し","あとまわし","また今度","またこんど","そのうちやる","いつかやる"],
+ ["だらだら","のんびり","まったり","ゆるい","廃人","寝る","休み"]],
+/* 決意・本気出す */
+[["本気出す","ほんきだす","やる気出た","やるきでた","決意した","けついした","絶対やる","ぜったいやる","負けないぞ","まけないぞ","やってやる","見返してやる","みかえしてやる"],
+ ["本気","気合","頑張る","一生懸命","必死","しっかり","一番"]],
+/* 諦め */
+[["もういいや","諦めた","あきらめた","どうでもよくなった","どーでもよくなった","投げ出した","なげだした","さじ投げた","さじなげた"],
+ ["やれやれ","しらける","呆れる","抜け殻","空虚","どんより","とほほ"]],
+/* 呆れ */
+[["仕方ないね","しかたないね","しょうがないね","やれやれだ","呆れた","あきれた","呆れてる","あきれてる","何やってんだか","なにやってんだか"],
+ ["やれやれ","呆れる","とほほ","しらける","冷静","はぁ","真顔"]],
+/* 気まずい */
+[["気まずい","きまずい","空気読めない","くうきよめない","沈黙が辛い","ちんもくがつらい","気まずくなった"],
+ ["気まずい","もじもじ","そわそわ","困る","不安","あちゃー","真顔"]],
+/* 笑いのツボ */
+[["ツボった","つぼった","腹筋崩壊","ふっきんほうかい","笑いすぎた","わらいすぎた","笑い止まらない","わらいとまらない","面白すぎる","おもしろすぎる","ウケるわ","うけるわ"],
+ ["爆笑","笑う","うける","面白い","吹く","くすくす","楽しい"]],
+/* 感動・泣ける */
+[["感動した","かんどうした","泣ける","なける","涙腺崩壊","るいせんほうかい","涙止まらない","なみだとまらない","胸熱","むねあつ","エモい","えもい"],
+ ["感激","涙","泣く","エモイ","うるうる","嬉しい","幸せ"]],
+/* ホラー・お化け */
+[["お化け出た","おばけでた","幽霊見た","ゆうれいみた","ホラー映画","ほらーえいが","怖すぎる","こわすぎる","ビビった","びびった","鳥肌立った","とりはだたった"],
+ ["怖い","震える","ガクブル","恐ろしい","不安","おばけ","ゾクゾク"]],
+/* 神・天才（褒める側） */
+[["天才だ","てんさいだ","天才すぎる","神対応","かみたいおう","神すぎ","かみすぎ","最強すぎる","さいきょうすぎる","プロすぎる","ぷろすぎる","さすがすぎる"],
+ ["神","さすが","すごい","素晴らしい","お見事","やるね","感激"]],
+/* 守る側・任せろ */
+[["守ってあげる","まもってあげる","守るよ","まもるよ","助けてあげる","たすけてあげる","任せておけ","まかせておけ","俺に任せろ","おれにまかせろ","私に任せて","わたしにまかせて"],
+ ["任せろ","任せた","かっこいい","応援","慰める","安心","一番"]],
+/* 心配・気遣い */
+[["大丈夫かな","だいじょうぶかな","心配だよ","しんぱいだよ","無事でいて","ぶじでいて","気をつけてね","きをつけてね","体調大丈夫","たいちょうだいじょうぶ"],
+ ["心配","気をつけて","大丈夫","お大事に","無理しないで","不安","慰める"]],
+/* お祝いの出来事 */
+[["合格おめでとう","ごうかくおめでとう","就職決まった","しゅうしょくきまった","結婚おめでとう","けっこんおめでとう","出産おめでとう","しゅっさんおめでとう","昇進した","しょうしんした","受賞した","じゅしょうした"],
+ ["おめでとう","お祝い","拍手","バンザイ","感激","嬉しい","最高"]],
+/* 朝・起きた */
+[["おはようございます","おはよー","起きたよ","おきたよ","目覚めた","めざめた","朝だよ","あさだよ","起きて起きて","おきておきて","朝ごはん","あさごはん"],
+ ["おはよう","起きる","目が覚める","元気","ごはん","うきうき","笑う"]],
+/* 甘いもの */
+[["ケーキ食べたい","けーきたべたい","チョコ食べたい","ちょこたべたい","プリン食べたい","ぷりんたべたい","アイス食べたい","あいすたべたい","甘いもの欲しい","あまいものほしい"],
+ ["アイスクリーム","食べる","おいしい","もぐもぐ","幸せ","満足","期待"]],
+/* コーヒー・休憩 */
+[["コーヒー飲みたい","こーひーのみたい","お茶しよう","おちゃしよう","休憩しよう","きゅうけいしよう","一息つこう","ひといきつこう","カフェ行こう","かふぇいこう"],
+ ["休憩","まったり","のんびり","飲む","和む","ゆっくり","おしゃピク"]],
+/* 花粉症 */
+[["花粉症つらい","かふんしょうつらい","花粉飛んでる","かふんとんでる","鼻水止まらない","はなみずとまらない","くしゃみ止まらない","目がかゆい","めがかゆい"],
+ ["花粉症","春","体調不良","辛い","困る","弱った","涙"]],
+/* 暑さ対策 */
+[["エアコンつけて","えあこんつけて","扇風機つけて","せんぷうきつけて","水分取って","すいぶんとって","熱中症気をつけて","ねっちゅうしょうきをつけて"],
+ ["クーラー","扇風機","水分補給","熱中症","暑い","気をつけて","汗"]],
+/* 雪・こたつ */
+[["雪降ってる","ゆきふってる","雪積もった","ゆきつもった","雪合戦","ゆきがっせん","雪だるま作った","ゆきだるまつくった","こたつ入ってる","こたつはいってる","みかん食べたい","みかんたべたい"],
+ ["雪","雪だるま","こたつ","みかん","冬","寒い","わくわく"]],
+/* 誕生日 */
+[["誕生日おめでとう","たんじょうびおめでとう","今日誕生日","きょうたんじょうび","誕生日なんだ","たんじょうびなんだ","歳取った","としとった","年取った"],
+ ["誕生日","おめでとう","お祝い","プレゼント","バンザイ","嬉しい","感激"]],
+/* プレゼントちょうだい */
+[["プレゼントちょうだい","ぷれぜんとちょうだい","プレゼント欲しい","ぷれぜんとほしい","買ってちょうだい","かってちょうだい","買ってよ","かってよ","欲しいなぁ","ほしいなぁ"],
+ ["プレゼント","構って","甘える","お願いします","期待","ねぇねぇ","買い物"]],
+/* 謝罪・反省する側 */
+[["本当にごめん","ほんとうにごめん","悪かった","わるかった","私が悪かった","わたしがわるかった","俺が悪かった","おれがわるかった","許してください","ゆるしてください","反省してます","はんせいしてます"],
+ ["ごめんなさい","謝る","土下座","ぺこり","反省","申し訳ない","すみません"]],
+/* 感謝する側 */
+[["本当にありがとう","ほんとうにありがとう","感謝してます","かんしゃしてます","恩に着ます","おんにきます","借りができた","かりができた","お世話になりました","おせわになりました","助かりました","たすかりました"],
+ ["ありがとう","感謝","助かる","感激","嬉しい","ぺこり","謙遜"]],
+/* 久しぶり */
+[["久しぶりだね","ひさしぶりだね","お久しぶりです","おひさしぶりです","元気だった","げんきだった","元気にしてた","げんきにしてた","会えて嬉しい","あえてうれしい"],
+ ["やっほー","ようこそ","元気？","会いたい","嬉しい","笑う","元気"]],
+/* 別れの挨拶 */
+[["また明日","またあした","また今度ね","またこんどね","気をつけて帰って","きをつけてかえって","お先に失礼","おさきにしつれい","お先に帰ります","おさきにかえります"],
+ ["またね","じゃあね","バイバイ","気をつけて","おつかれさま","退勤","今帰る"]],
+/* 了解・承知（仕事） */
+[["了解しました","りょうかいしました","承知しました","しょうちしました","かしこまりました","承りました","うけたまわりました","対応します","たいおうします","確認しました","かくにんしました"],
+ ["了解","承知","承認","OK","わかった","ぺこり","真面目"]],
+/* 確認お願いします（仕事の依頼） */
+[["確認お願いします","かくにんおねがいします","対応お願いします","たいおうおねがいします","ご確認ください","ごかくにんください","よろしくお願いします","よろしくおねがいします"],
+ ["お願いします","よろしく","お手数おかけします","ぺこり","真面目","連絡","頼む"]],
+/* できた・成功した */
+[["やったー","やったあ","できたー","できたあ","成功した","せいこうした","うまくいった","上手くいった","達成した","たっせいした"],
+ ["やった","イエイ","バンザイ","嬉しい","最高","拍手","ひゃっほー"]],
+/* 期待外れ・つまらない */
+[["期待外れ","きたいはずれ","思ってたのと違う","おもってたのとちがう","がっかりだ","がっかりした","残念だった","ざんねんだった","つまらない","つまんない"],
+ ["がっかり","残念","しらける","不満","へこむ","落ちこむ","ちーん"]],
+/* 幸せ・満足 */
+[["幸せだなぁ","しあわせだなぁ","幸せすぎる","しあわせすぎる","満たされた","みたされた","大満足","だいまんぞく","最高の気分","さいこうのきぶん"],
+ ["幸せ","満足","最高","嬉しい","にっこり","和む","まったり"]],
+/* 会いたい・声聞きたい */
+[["会いたくて","あいたくて","会えないの寂しい","あえないのさみしい","声聞きたい","こえききたい","顔見たい","かおみたい","一緒にいたい","いっしょにいたい"],
+ ["会いたい","寂しい","構って","好き","ハート","しくしく","電話"]],
+/* ぼーっと・放心 */
+[["ぼーっとしてる","ぼーっとしてた","何も考えてない","なにもかんがえてない","頭空っぽ","あたまからっぽ","放心状態","ほうしんじょうたい","魂抜けた","たましいぬけた"],
+ ["ぼーっとする","抜け殻","空虚","まったり","のんびり","ゆるい","廃人"]],
+/* 復活・治った */
+[["復活した","ふっかつした","元気になった","げんきになった","治ったよ","なおったよ","回復した","かいふくした","完全復活","かんぜんふっかつ"],
+ ["復活","元気","やった","安心した","嬉しい","笑う","バンザイ"]],
+/* 緊急 */
+[["緊急事態","きんきゅうじたい","大変だ","たいへんだ","事件だ","じけんだ","事故った","じこった","火事だ","かじだ","救急車","きゅうきゅうしゃ"],
+ ["緊急","大変","パニック","あわあわ","ピンチ","心配","電話"]],
+/* 危険・注意 */
+[["危ないよ","あぶないよ","危険だ","きけんだ","気をつけろ","きをつけろ","注意して","ちゅういして","近づくな","ちかづくな","触るな","さわるな"],
+ ["あぶない","気をつけて","心配","こらー","緊急","怒る","脅迫"]],
+/* 隠れる・こそこそ */
+[["隠れてる","かくれてる","こそこそ","見つからないように","みつからないように","バレないように","ばれないように","こっそり見てる","こっそりみてる"],
+ ["隠れる","こっそり","覗く","チラッ","じーっ","ひそひそ","内緒"]],
+/* じーっと見る */
+[["じーっと見てる","じーっとみてる","見つめてる","みつめてる","ガン見","がんみ","熱い視線","あついしせん"],
+ ["じーっ","覗く","チラッ","好き","ドキドキ","照れる","構って"]],
+/* 〜してよ／してくれ（お願い全般） */
+[["してよ","してくれ","してちょうだい","してほしい","して欲しい","してもらいたい","してくれない","してくれる"],
+ ["お願いします","構って","甘える","頼む","ねぇねぇ","期待","ぺこり"]],
+/* 〜したい（行きたい・見たい・話したい） */
+[["行きたい","いきたい","見たい","聞きたい","ききたい","話したい","はなしたい","会いに行きたい"],
+ ["期待","わくわく","会いたい","出かける","構って","ねぇねぇ","お願いします"]],
+/* 〜しないで・やめて */
+[["しないで","しないでよ","やめてよ","やめてください","止めて","とめて","置いていかないで","おいていかないで"],
+ ["お願いします","困る","寂しい","心配","ぺこり","頼む","構って"]]
+];
+ASSOCIATIONS.forEach(function(g){ g[0] = g[0].map(normalize).filter(Boolean);});
+
+
+/* ===== 感情（セリフの言葉から判定） ===== */
+var EMOTIONS = [
+{ name:"嬉しい", keys:["嬉し","うれし","ありがと","やった","幸せ","最高","感激","おめでと","助か","ラッキー","わーい","イエイ","ひゃっほー","感謝"],
+  tags:["嬉しい","笑う","にっこり","幸せ","最高","やった","わーい","イエイ","ひゃっほー","うきうき"]},
+{ name:"楽しい", keys:["楽しい","たのしい","爆笑","面白","おもしろ","うける","わいわい","ノリノリ","遊ぼ","パリピ","くすくす","笑"],
+  tags:["楽しい","笑う","爆笑","面白い","うける","わいわい","ノリノリ","うきうき","ルンルン"]},
+{ name:"悲しい", keys:["悲し","泣","涙","ぴえん","えーん","しくしく","号泣","落ちこ","へこ","がっかり","残念","しょんぼり","憂鬱","ぐすん","辛い","つらい"],
+  tags:["悲しい","泣く","涙","ぴえん","えーん","しくしく","号泣","うるうる","寂しい","しょんぼり"]},
+{ name:"寂しい", keys:["寂し","さみし","会いたい","あいたい","構って","かまって","ひとりぼっち","一人ぼっち"],
+  tags:["寂しい","会いたい","構って","しくしく","落ちこむ","へこむ","しょんぼり","憂鬱","どんより","泣く"]},
+{ name:"悔しい", keys:["悔し","くやし","後悔","ジェラシー","うらやまし","いいなー","ちくしょー","無念"],
+  tags:["悔しい","後悔","ジェラシー","うらやましい","ちくしょー","無念","不満","いいなー","へこむ","落ちこむ"]},
+{ name:"驚き", keys:["びっくり","驚","まじか","なんと","まさか","衝撃","ショック","げっ","あらま","ありえない","えっ"],
+  tags:["びっくり","驚く","まじか","衝撃","ショック","ぎくり","キョトン","ぽかーん","呆然","！？"]},
+{ name:"怖い", keys:["怖い","こわい","恐ろし","ガクブル","震える","びくびく","ひやひや","ゾクゾク"],
+  tags:["怖い","震える","不安","ガクブル","恐ろしい","ひやひや","あぶない","ゾクゾク","心配"]},
+{ name:"怒り", keys:["怒","ぷんぷん","キレ","腹が立","むかつ","いらいら","許さない","こら","チェッ","不機嫌"],
+  tags:["怒る","ぷんぷん","キレる","腹が立つ","むかつく","いらいら","カチーン","ピキピキ","不機嫌","チェッ"]},
+{ name:"照れる", keys:["照れ","恥ずかし","はずかし","てへ","もじもじ","えへへ"],
+  tags:["照れる","恥ずかしい","てへ","もじもじ","えへへ","キュン"]},
+{ name:"疲れた", keys:["疲れ","つかれ","しんどい","だるい","ぐったり","バテ","限界","おつかれ","お疲れ","へとへと"],
+  tags:["疲れた","しんどい","だるい","ぐったり","バテる","限界","おつかれさま","休憩","どんより"]},
+{ name:"困った", keys:["困","心配","不安","どうしよう","悩","あわあわ","テンパ","パニック","ピンチ","難しい","わからない","大変","しまった","やばい","どうした"],
+  tags:["困る","心配","不安","どうしよう","悩む","あわあわ","テンパる","パニック","ピンチ","そわそわ"]},
+{ name:"疑問", keys:["なんで","なぜ","何故","どうして","どうしたの","ほんと","どこ","何か","それで"],
+  tags:["？","どうしたの？","何故","わからない","うーん","考える","何か？","それで？","どこ？","何してる？"]},
+{ name:"なるほど", keys:["なるほど","そっか","ほほう","ふむふむ","わかるわかる","わかった"],
+  tags:["なるほど","わかった","ほほう","ふむふむ","そっか","わかるわかる","賛成","確かに","いいね"]},
+{ name:"安心", keys:["安心","大丈夫","問題ない","よかった","ほっと","和む","まったり","のんびり","ゆっくり","無理しないで"],
+  tags:["安心","安心した","大丈夫","問題ない","和む","まったり","のんびり","ゆっくり"]},
+{ name:"好き", keys:["大好き","好き","愛して","ハート","キュン","ラブ","ときめく","萌え"],
+  tags:["好き","愛してる","ハート","キュン","ラブラブ","ときめく","萌える","かわいい","イチャイチャ"]},
+{ name:"眠い", keys:["眠","ねむ","おやすみ","寝","すやすや","あくび","爆睡","zzz"],
+  tags:["眠い","おやすみ","寝る","すやすや","あくび","爆睡"]},
+{ name:"元気", keys:["元気","やっほー","おはよう","こんにちは","こんばんは","ハロー","頑張","がんば","ファイト","応援","気合","やるぞ","一生懸命"],
+  tags:["元気","やっほー","頑張る","ガンバレ","うきうき","ファイト","応援","きらきら","気合","笑う","一生懸命","必死","しっかり"]},
+{ name:"自慢", keys:["どや","えっへん","自慢","じまん","どうだい","すごいでしょ","すごいだろ","見て見て","みてみて","ほら見て"],
+  tags:["どや","かっこいい","えっへん","素敵","一番","すごい","さすが","お見事","やるね","にやにや"]}
+];
+/* 連想から感情も拾うための追加キー（命令口調＝自慢、構って＝寂しい、など） */
+var EMOTION_EXTRA_KEYS = {
+"嬉しい":["合格した","勝った","成功した","達成した","できたー","やったー","復活した","会えて嬉しい"],
+"楽しい":["遊ぼう","あそぼう","乾杯","かんぱい","パーティー","ゲームしよう","旅行行きたい","楽しみすぎる"],
+"悲しい":["振られた","ふられた","忘れられた","わすれられた","置いていかれた","感動した","泣ける","お別れ"],
+"寂しい":["遊んで","あそんで","相手して","こっち見て","放置しないで","無視しないで","ぼっち","会いたくて","声聞きたい","暇だ","退屈だ"],
+"悔しい":["負けた","まけた","敗北","見返してやる"],
+"驚き":["なんでやねん","おいおい","事件だ"],
+"怖い":["お化け","おばけ","幽霊","ゆうれい","ホラー","危ないよ","あぶないよ","近づくな"],
+"怒り":["覚えてろ","許さん","黙れ","だまれ","うるさい","激おこ"],
+"照れる":["別に好きじゃない","勘違いしないで","告白された","褒められた","ほめられた","見つめてる"],
+"疲れた":["残業","ざんぎょう","社畜","しゃちく","働きたくない","帰りたい","休みたい","寝不足","徹夜","腰が痛い","肩こり"],
+"困った":["助けて","たすけて","詰んだ","つんだ","やらかした","キャパオーバー","限界だ","金欠","きんけつ","緊急事態"],
+"疑問":["嘘でしょ","うそでしょ","信じられない","しんじられない"],
+"なるほど":["わかりみ","共感","きょうかん","激しく同意","あるある","勉強になった","べんきょうになった"],
+"安心":["味方だよ","一人じゃない","そばにいるよ","治ったよ","満たされた","大満足"],
+"好き":["推し","尊い","付き合って","告白","惚れた","一目惚れ","嫉妬","独占","もふもふ","肉球"],
+"眠い":["二度寝","あと5分","起きられない","昼寝","寝たい"],
+"元気":["起きたよ","朝だよ","筋トレ","本気出す","やってやる","決意した","完全復活"],
+"自慢":["尽くせ","つくせ","崇めよ","ひれ伏せ","下僕","絶対服従","貢げ","よこせ","感謝しろ","謝れ","土下座しろ","許してやる","褒めろ","ほめろ","褒めて","ほめて","認めろ","世界征服","制覇した","ざまぁ","かかってこい","陛下","わしに","甘やかせ","王様だ","女王様だ","わしを"]
+};
+EMOTIONS.forEach(function(em){
+var extra = EMOTION_EXTRA_KEYS[em.name];
+if(extra) em.keys = em.keys.concat(extra);
+});
+var EMOTION_BY_NAME = {};
+EMOTIONS.forEach(function(em){
+em.normKeys = em.keys.map(normalize);
+EMOTION_BY_NAME[em.name] = em;
+});
+function detectEmotionIn(text){
+var nt = normalize(text);
+if(!nt) return null;
+var best = null;
+EMOTIONS.forEach(function(em){
+em.normKeys.forEach(function(k, i){
+if(k && nt.indexOf(k) !== -1){
+var score = k.length * 2 + (em.keys.length - i) * 0.01;
+if(!best || score > best.score) best = { name:em.name, key:em.keys[i], score:score };
+}
+});
+});
+return best;
+}
+function detectEmotion(st){
+var d = detectEmotionIn(st.phrase);
+if(d) return { name:d.name, source:"セリフ「" + d.key + "」から" };
+if(st.name){
+d = detectEmotionIn(st.name.replace(/\.[^.]+$/, ""));
+if(d) return { name:d.name, source:"ファイル名から" };
+}
+/* セリフの言葉で決まらないときは、記号・画像から読み取って初期候補に入れる */
+return symbolEmotion((st.phrase || "") + (st.ocrSymbols || ""), st.imageHints);
+}
+
+/* ===== 記号・画像からの感情（ユーザーに選ばせず、初期候補の判定に使う） =====
+「！」は驚き、「？」は疑問、💡はなるほど、ハートは好き、効果線は楽しい。
+具体的な記号（ハート・電球・？・効果線）を、汎用的な「！」より先に見る */
+/* 電球の記号・絵文字・「なるほど」系の言葉 */
+var IDEA_RE = /[\u{1F4A1}\u{1F506}]|電球|ひらめ|ピカーン|ぴかーん|なるほど|そっか|ほほう|ふむふむ/u;
+/* キラキラ記号 */
+var SPARKLE_RE = /[\u{2728}\u{2B50}\u{1F31F}]/u;
+/* ハート記号 */
+var HEART_RE = /[\u{2764}\u{2665}\u{2661}\u{1F495}\u{1F496}\u{1F497}\u{1F493}\u{1F49E}\u{1F49F}\u{1F9E1}\u{1F49B}\u{1F49A}\u{1F499}\u{1F49C}\u{1FAF6}]|ハート/u;
+/* 効果線（集中線・放射線のような線の並び）。OCRで線として読めた範囲で判定する */
+var EFFECT_LINE_RE = /(?:[\/\\|｜／＼]{2,}|[─―—\-=＝~〜]{3,}|[\\＼][^\\＼\/／]{1,24}[\/／]|[\/／][^\\＼\/／]{1,24}[\\＼]|集中線|効果線|放射線)/u;
+function hasHeartSymbol(text){ return HEART_RE.test(String(text || ""));}
+function hasEffectLine(text){ return EFFECT_LINE_RE.test(String(text || ""));}
+function hasIdeaSymbol(text){
+return IDEA_RE.test(String(text || ""));
+}
+function symbolEmotion(text, imageHints){
+var t = String(text || "");
+if(hasHeartSymbol(t)) return { name:"好き", source:"ハートから" };
+if(hasIdeaSymbol(t)){
+return { name:"なるほど", source:/[\u{1F4A1}\u{1F506}]/u.test(t) ? "💡から" : "「なるほど」系の言葉から" };
+}
+if(/[?？❓]/u.test(t)) return { name:"疑問", source:"「？」から" };
+if(hasEffectLine(t)) return { name:"楽しい", source:"効果線から" };
+if(SPARKLE_RE.test(t)) return { name:"楽しい", source:"キラキラから" };
+/* 画像の色から見つけたハート・電球（「！」より具体的） */
+if(imageHints && imageHints.length){
+return { name:imageHints[0].emotion, source:imageHints[0].why };
+}
+if(/[!！❗]/u.test(t)) return { name:"驚き", source:"「！」から" };
+return null;
+}
+
+/* ===== 季節（プルダウンで選ぶと、その季節のタグを優先する） ===== */
+var SEASONS = [
+{ name:"春", tags:["春","桜","花見","チューリップ","春休み","卒業","入学","ひな祭り","こいのぼり","いちご","ゴールデンウィーク","花粉症","エイプリルフール"]},
+{ name:"夏", tags:["夏","海","花火","ひまわり","夏祭り","プール","スイカ","かき氷","浴衣","夏休み","キャンプ","バーベキュー","アイスクリーム","風鈴","盆踊り","お盆","帰省","水着","泳ぐ","暑中見舞い"]},
+{ name:"秋", tags:["秋","紅葉","ハロウィン","お月見","紅葉狩り","イチョウ","落ち葉","どんぐり","栗","焼きいも","ぶどう","柿","さんま","松茸","七五三","カボチャ","仮装","トリックオアトリート","梨","秋鮭"]},
+{ name:"冬", tags:["冬","雪","クリスマス","雪だるま","こたつ","みかん","鍋","サンタクロース","クリスマスツリー","クリスマスプレゼント","クリスマスケーキ","マフラー","手袋","スキー","スノーボード","冬休み","クリスマスパーティー"]},
+{ name:"年末年始", tags:["年末年始","お正月","あけましておめでとう","大晦日","よいお年を","今年もよろしく","初詣","お年玉","年賀状","元旦","謹賀新年","賀正","おせち","カウントダウン","除夜の鐘","初日の出","おみくじ","年越し","うま年","2026"]}
+];
+var SEASON_BY_NAME = {};
+SEASONS.forEach(function(se){ SEASON_BY_NAME[se.name] = se;});
+/* 季節タグの優先度：代表の先頭4個を強く優先し（セリフより下・感情より上）、
+残りは汎用タグと混ざってほかの候補に入る程度にする */
+var SEASON_POINTS = [62, 57, 52, 47, 6.0, 5.7, 5.4, 5.1, 4.8, 4.5];
+
+var FALLBACK = ["かわいい","元気","楽しい","笑う","にっこり","ハート","きらきら","ゆるい","うきうき","幸せ","よろしく","ありがとう","OK","いいね","すごい","まったり","のんびり","和む","キュート","元気？"];
+
+/* ===== スコアリング ===== */
+function scoreTags(phrase, filename, emotionName, seasonName){
+var scores = {}; /* name -> {score, reason} */
+function add(name, pts, reason){
+if(!TAG_BY_NAME[name]) return;
+var cur = scores[name];
+if(cur){ cur.score += pts * 0.45; if(pts > cur.best){ cur.best = pts; cur.reason = reason;}}
+else scores[name] = { score:pts, best:pts, reason:reason};
+}
+function applyText(text, factor, label){
+var nt = normalize(text);
+if(!nt) return;
+/* タグ名そのものがセリフに含まれる（「ない」「ある」は否定・存在の切れ端で
+誤判定しやすいので、セリフ全体がその言葉のときだけ一致にする） */
+TAGS.forEach(function(t){
+if((t.name === "ない" || t.name === "ある") && nt !== t.norm) return;
+if(t.norm.length >= 2 && nt.indexOf(t.norm)!== -1){
+add(t.name, (120 + t.norm.length * 5 + t.pri) * factor, label + "一致");
+} else if(nt.length >= 3 && t.norm.length > nt.length && t.norm.indexOf(nt)!== -1){
+add(t.name, 85 * factor, label + "に近い");
+}
+});
+/* 関連語グループ */
+GROUPS.forEach(function(g){
+var hit = null;
+for(var i = 0; i < g[0].length; i++){
+if(g[0][i].length >= 1 && nt.indexOf(g[0][i])!== -1){ hit = g[0][i]; break;}
+}
+if(!hit) return;
+g[1].forEach(function(name, idx){
+var t = TAG_BY_NAME[name]; if(!t) return;
+add(name, Math.max(28, 78 - idx * 3 + t.pri) * factor, "関連語");
+});
+});
+/* 連想：言葉そのものは無くても、意味から出てくるタグを強めに入れる
+（タグ名の直接一致より下、感情タグより上） */
+ASSOCIATIONS.forEach(function(g){
+var hit = null;
+for(var i = 0; i < g[0].length; i++){
+if(g[0][i].length >= 2 && nt.indexOf(g[0][i])!== -1){ hit = g[0][i]; break;}
+}
+if(!hit) return;
+g[1].forEach(function(name, idx){
+var t = TAG_BY_NAME[name]; if(!t) return;
+add(name, Math.max(52, 94 - idx * 6 + t.pri * 0.5) * factor, "連想");
+});
+});
+if(nt.indexOf("!!")!== -1 || (nt.match(/!/g) || []).length >= 2) add("！！", 55 * factor, "記号");
+else if(nt.indexOf("!")!== -1) add("！！", 38 * factor, "記号「！」");
+if(nt.indexOf("!?")!== -1 || nt.indexOf("?!")!== -1) add("！？", 55 * factor, "記号");
+if(nt.indexOf("?")!== -1) add("？", 40 * factor, "記号");
+/* 電球などの記号・絵文字があれば「なるほど」系タグを候補に入れる */
+if(hasIdeaSymbol(text)){
+[["なるほど",66],["わかった",60],["ほほう",55],["ふむふむ",50],["そっか",46],["わかるわかる",42]]
+.forEach(function(pair){ add(pair[0], pair[1] * factor, "記号から");});
+}
+if(hasHeartSymbol(text)){
+[["ハート",66],["好き",58],["キュン",50],["ラブラブ",46]]
+.forEach(function(pair){ add(pair[0], pair[1] * factor, "ハート記号から");});
+}
+if(hasEffectLine(text)){
+[["楽しい",58],["わいわい",52],["ノリノリ",48],["きらきら",44]]
+.forEach(function(pair){ add(pair[0], pair[1] * factor, "効果線から");});
+}
+if(SPARKLE_RE.test(String(text || ""))){
+[["きらきら",54],["楽しい",46],["嬉しい",42]]
+.forEach(function(pair){ add(pair[0], pair[1] * factor, "キラキラ記号から");});
+}
+}
+applyText(phrase, 1, "セリフ");
+if(emotionName && EMOTION_BY_NAME[emotionName]){
+EMOTION_BY_NAME[emotionName].tags.forEach(function(name, idx){
+add(name, Math.max(30, 52 - idx * 2), "感情「" + emotionName + "」");
+});
+}
+if(seasonName && SEASON_BY_NAME[seasonName]){
+var seasonTags = SEASON_BY_NAME[seasonName].tags;
+seasonTags.forEach(function(name, idx){
+add(name, idx < SEASON_POINTS.length ? SEASON_POINTS[idx] : 4, "季節「" + seasonName + "」");
+});
+/* 一覧の残りの季節タグも、ほかの候補に入るよう少し優先する */
+TAGS.forEach(function(t){
+if(t.cat === seasonName && seasonTags.indexOf(t.name) === -1){
+add(t.name, 3.5, "季節「" + seasonName + "」");
+}
+});
+}
+if(filename) applyText(filename.replace(/\.[^.]+$/, "").replace(/[\d_\-]+/g, " "), 0.55, "ファイル名");
+FALLBACK.forEach(function(name, idx){
+var t = TAG_BY_NAME[name]; if(!t) return;
+if(!scores[name]) scores[name] = { score: 6 - idx * 0.2 + t.pri * 0.1, best:0, reason:"汎用"};
+});
+return Object.keys(scores).map(function(name){
+return { name:name, score:scores[name].score, reason:scores[name].reason,
+pri:TAG_BY_NAME[name].pri, cat:TAG_BY_NAME[name].cat};
+}).sort(function(a, b){ return b.score - a.score || b.pri - a.pri;});
+}
+
+/* ===== 状態 ===== */
+var stamps = [];
+var currentIndex = 0; /* いま表示中のカード（0始まり） */
+var commonTags = []; /* 全共通タグ名 */
+var nextId = 1;
+var ocrQueue = [];
+var ocrRunning = false;
+var ocrTotal = 0, ocrDone = 0;
+
+var $ = function(id){ return document.getElementById(id);};
+var cardsEl = $("cards"), emptyEl = $("empty");
+
+var toastTimer = null;
+function toast(msg){
+var el = $("toast"); el.textContent = msg; el.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ el.classList.remove("show");}, 2400);
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g, function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+/* ===== 選択ロジック ===== */
+function recompute(st, fill){
+if(fill && st.copied) st.copied.clear(); /* タグを更新したらコピー済み表示もリセット */
+if(!st.emotionManual){
+var d = detectEmotion(st);
+if(d){ st.emotion = d.name; st.emotionSource = d.source; }
+else { st.emotion = null; st.emotionSource = ""; }
+}
+st.candidates = scoreTags(st.phrase + (st.ocrSymbols || ""), st.name, st.emotion, st.season).slice(0, 24);
+var sel = [];
+function push(name){
+if(sel.length >= 9) return;
+if(sel.indexOf(name)!== -1) return;
+if(st.removed.has(name)) return;
+sel.push(name);
+}
+commonTags.forEach(push);
+st.manual.forEach(push);
+if(fill){
+st.candidates.forEach(function(c){ push(c.name);});
+/* 候補が足りなければ汎用で埋める */
+FALLBACK.forEach(push);
+} else {
+st.selected.forEach(push);
+}
+st.selected = sel;
+renderStamp(st);
+}
+
+function toggleTag(st, name){
+var i = st.selected.indexOf(name);
+if(i!== -1){
+st.selected.splice(i, 1);
+st.manual.delete(name);
+st.removed.add(name);
+if(st.copied) st.copied.delete(name);
+} else {
+if(st.selected.length >= 9){
+var idx = -1;
+for(var j = st.selected.length - 1; j >= 0; j--){
+if(commonTags.indexOf(st.selected[j]) === -1 && !st.manual.has(st.selected[j])){ idx = j; break; }
+}
+if(idx === -1){ toast("9個までです。先に1つ外してください"); return; }
+var outName = st.selected[idx];
+st.selected.splice(idx, 1);
+st.removed.add(outName);
+if(st.copied){ st.copied.delete(outName); st.copied.delete(name); }
+st.removed.delete(name);
+st.manual.add(name);
+st.selected.push(name);
+renderStamp(st);
+toast("「" + outName + "」と入れ替えました");
+return;
+}
+st.removed.delete(name);
+st.manual.add(name);
+if(st.copied) st.copied.delete(name);
+st.selected.push(name);
+}
+renderStamp(st);
+}
+
+/* ===== カード描画 ===== */
+function chipHTML(st, name, opts){
+opts = opts || {};
+var t = TAG_BY_NAME[name];
+var sel = st.selected.indexOf(name)!== -1;
+var isCommon = commonTags.indexOf(name)!== -1;
+var cls = "chip" + (sel? " sel": "") + (isCommon? " common-tag": "");
+var mark = opts.remove? '<span class="x" aria-hidden="true">×</span>'
+: (sel? '<span class="mark" aria-hidden="true">✓</span>': "");
+var plus = opts.plus && !sel ? '<span class="plus" aria-hidden="true">+</span>' : "";
+var badge = isCommon? '<span class="common-badge">共通</span>': "";
+var title = opts.title? ' title="' + esc(opts.title) + '"': "";
+return '<button type="button" class="' + cls + '" data-tag="' + esc(name) + '" aria-label="' + esc(name) + (isCommon? "（共通タグ）": "") + (opts.remove? "を外す": "") + '"' + title +
+' aria-pressed="' + sel + '">' + plus + esc(name) +
+(t? '<span class="pri">(' + t.pri + ')</span>': "") + badge + mark + "</button>";
+}
+
+/* 選ばれた9個：押してその1個だけコピー、×で外す */
+function selectedChipHTML(st, name, idx){
+var t = TAG_BY_NAME[name];
+var copied = !!(st.copied && st.copied.has(name));
+var isCommon = commonTags.indexOf(name)!== -1;
+var cls = "chip copy-chip" + (copied? " copied": "") +
+(isCommon? " common-tag": "");
+return '<span class="' + cls + '">' +
+'<button type="button" class="copy-main" data-copy-tag="' + esc(name) +
+'" aria-label="' + esc(name) + (isCommon? "（共通タグ）": "") + 'をコピー' + (copied? "（コピー済み）": "") + '">' +
+'<span class="order" aria-hidden="true">' + (idx + 1) + "</span>" + esc(name) +
+(t? '<span class="pri">(' + t.pri + ")</span>": "") +
+(isCommon? '<span class="common-badge">共通</span>': "") +
+'<span class="copy-state" aria-hidden="true">' + (copied? "✓ コピー済み": "コピー") + "</span>" +
+"</button>" +
+'<button type="button" class="remove-x" data-remove-tag="' + esc(name) +
+'" aria-label="' + esc(name) + 'を外す">×</button>' +
+"</span>";
+}
+
+/* ほかの候補：入れ替えではなく、押してその1個だけコピー */
+function candidateChipHTML(st, c){
+var name = c.name;
+var t = TAG_BY_NAME[name];
+var copied = !!(st.copied && st.copied.has(name));
+var isCommon = commonTags.indexOf(name)!== -1;
+var cls = "chip candidate-chip" + (copied? " copied": "") +
+(isCommon? " common-tag": "");
+return '<button type="button" class="' + cls + '" data-copy-tag="' + esc(name) +
+'" title="' + esc(c.cat + "・" + c.reason) +
+'" aria-label="' + esc(name) + (isCommon? "（共通タグ）": "") + 'をコピー' + (copied? "（コピー済み）": "") + '">' +
+esc(name) +
+(t? '<span class="pri">(' + t.pri + ")</span>": "") +
+(isCommon? '<span class="common-badge">共通</span>': "") +
+(copied? '<span class="copy-state" aria-hidden="true">✓ コピー済み</span>': "") +
+"</button>";
+}
+
+/* セリフのクリアボタンは、文字が入っているときだけ出す */
+function syncPhraseClearBtn(input, btn){
+if(btn) btn.hidden = !input.value;
+}
+
+/* セリフ・感情・季節のどちらから押しても、入力中の内容でタグを更新する */
+function applyTagUpdate(st){
+st.phrase = st.ui.phrase.value.trim();
+st.phraseEdited = true;
+if(st.emotionPending){
+var v = st.ui.emotionSelect.value || null;
+st.emotion = v;
+st.emotionManual = true;
+st.emotionSource = "";
+st.emotionPending = false;
+}
+if(st.seasonPending){
+st.season = st.ui.seasonSelect.value || null;
+st.seasonPending = false;
+}
+st.removed.clear();
+recompute(st, true);
+toast("タグを更新しました");
+}
+
+function createCard(st){
+var el = document.createElement("article");
+el.className = "stamp";
+var imgIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>';
+var chatIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg>';
+var heartIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>';
+var leafIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.2 5.5-6C9.5 14.5 12 13 13 12"/></svg>';
+var uploadIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+var chevL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>';
+var chevR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5 7 7-7 7"/></svg>';
+var tagIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
+/* ①画像はカードの外の固定パネルに置き、②以下がその下をスクロールする */
+var headerEl = document.createElement("div");
+headerEl.className = "sec-image-panel";
+headerEl.innerHTML =
+'<div class="sec-head"><span class="num">1</span><span class="ic" aria-hidden="true">' + imgIcon + '</span><h3>画像</h3>' +
+'<span class="mini-pager"><button type="button" class="mini-btn" data-nav="-1" aria-label="前のスタンプへ">' + chevL + '</button>' +
+'<span class="mini-count"></span>' +
+'<button type="button" class="mini-btn" data-nav="1" aria-label="次のスタンプへ">' + chevR + '</button></span>' +
+'<button type="button" class="del" aria-label="このスタンプを消す">' +
+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg>' +
+"</button></div>" +
+'<div class="stamp-top">' +
+'<div class="thumb">' + (st.url
+? '<img alt="スタンプ画像">'
+: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>') +
+"</div>" +
+'<div class="stamp-meta">' +
+'<span class="status"></span>' +
+'<div><button type="button" class="btn primary small import-btn">' + uploadIcon + 'インポート</button></div></div>' +
+"</div>";
+el.innerHTML =
+'<div class="sec">' +
+'<div class="sec-head"><span class="num">2</span><span class="ic" aria-hidden="true">' + chatIcon + '</span><h3>セリフ</h3></div>' +
+'<div class="phrase-row"><span class="phrase-wrap"><input type="text" class="phrase" placeholder="画像がなくても直接入力出来ます" aria-label="セリフ">' +
+'<button type="button" class="phrase-clear" aria-label="セリフをクリア" title="セリフをクリア" hidden>×</button></span>' +
+'<button type="button" class="btn small tag-update">タグ更新</button></div>' +
+'<p class="hint">画像がなくても直接入力出来ます。直したら右の「タグ更新」を押してください。</p>' +
+"</div>" +
+'<div class="sec">' +
+'<div class="sec-head"><span class="num">3</span><span class="ic" aria-hidden="true">' + heartIcon + '</span><h3>感情</h3></div>' +
+'<div class="emotion-row"><select class="emotion-select emotion-picker unset" aria-label="感情を選ぶ">' +
+'<option value="">未設定</option>' +
+EMOTIONS.map(function(em){ return '<option value="' + esc(em.name) + '">' + esc(em.name) + "</option>";}).join("") +
+"</select>" +
+'<button type="button" class="btn small tag-update">タグ更新</button>' +
+'<span class="emotion-source"></span></div>' +
+"</div>" +
+'<div class="sec">' +
+'<div class="sec-head"><span class="num">4</span><span class="ic" aria-hidden="true">' + leafIcon + '</span><h3>季節</h3></div>' +
+'<div class="emotion-row"><select class="emotion-select season-select unset" aria-label="季節を選ぶ">' +
+'<option value="">必要なら選んでね</option>' +
+SEASONS.map(function(se){ return '<option value="' + esc(se.name) + '">' + esc(se.name) + "</option>";}).join("") +
+"</select>" +
+'<button type="button" class="btn small tag-update">タグ更新</button>' +
+'<span class="emotion-source season-source"></span></div>' +
+"</div>" +
+'<div class="sec">' +
+'<div class="sec-head"><span class="num">5</span><span class="ic" aria-hidden="true">' + tagIcon + '</span><h3>タグ候補一覧</h3><span class="n"></span></div>' +
+'<div class="subhead">おすすめの9個<span>押して1個だけコピー</span><span class="copy-count"></span></div>' +
+'<div class="selected"></div>' +
+'<p class="hint">LINEのタグ検索に貼って、戻って次のタグを押してください。外すときは右の×です。</p>' +
+'<div class="subhead">ほかの候補<span>押してコピー</span></div>' +
+'<div class="candidates"></div>' +
+'<div class="reset-copied-row"><button type="button" class="reset-copied-btn">コピー済みをリセット</button></div>' +
+'<details class="searchbox"><summary>' +
+'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>' +
+'全570個から探す' +
+'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+"</summary>" +
+'<div class="search-row"><input type="search" class="q" placeholder="タグ名で検索" aria-label="タグ名で検索">' +
+'<select class="cat" aria-label="カテゴリ">' +
+'<option value="">全カテゴリ</option>' +
+CATEGORIES.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + "</option>";}).join("") +
+"</select></div>" +
+'<div class="results"></div></details>' +
+"</div>";
+
+st.el = el;
+st.headerEl = headerEl;
+st.ui = {
+thumb: headerEl.querySelector(".thumb"),
+img: headerEl.querySelector(".thumb img"),
+status: headerEl.querySelector(".status"),
+phrase: el.querySelector(".phrase"),
+phraseClear: el.querySelector(".phrase-clear"),
+n: el.querySelector("span.n"),
+selected: el.querySelector(".selected"),
+copyCount: el.querySelector(".copy-count"),
+candidates: el.querySelector(".candidates"),
+emotionSelect: el.querySelector(".emotion-picker"),
+emotionSource: el.querySelector(".emotion-source"),
+seasonSelect: el.querySelector(".season-select"),
+seasonSource: el.querySelector(".season-source"),
+miniCount: headerEl.querySelector(".mini-count"),
+navPrev: headerEl.querySelector('.mini-btn[data-nav="-1"]'),
+navNext: headerEl.querySelector('.mini-btn[data-nav="1"]'),
+q: el.querySelector(".q"),
+cat: el.querySelector(".cat"),
+results: el.querySelector(".results")
+};
+if(st.ui.img && st.url) st.ui.img.src = st.url;
+st.ui.phrase.value = st.phrase || "";
+
+function onCardClick(e){
+if(e.target.closest(".phrase-clear")){
+st.ui.phrase.value = "";
+st.phraseEdited = true; /* 読み取り結果で上書きされないようにする */
+syncPhraseClearBtn(st.ui.phrase, st.ui.phraseClear);
+st.ui.phrase.focus();
+return;
+}
+if(e.target.closest(".import-btn")){ $("file-import").click(); return;}
+var nav = e.target.closest("[data-nav]");
+if(nav){ if(!nav.disabled) navigate(parseInt(nav.getAttribute("data-nav"), 10)); return;}
+if(e.target.closest(".reset-copied-btn")){
+if(st.copied) st.copied.clear();
+renderStamp(st);
+toast("この1枚のコピー済みをリセットしました");
+return;
+}
+var copyChip = e.target.closest("[data-copy-tag]");
+if(copyChip){
+var copyName = copyChip.getAttribute("data-copy-tag");
+copyText(copyName, "「" + copyName + "」をコピーしました", function(){
+if(!st.copied) st.copied = new Set();
+st.copied.add(copyName);
+renderStamp(st);
+});
+return;
+}
+var removeChip = e.target.closest("[data-remove-tag]");
+if(removeChip){ toggleTag(st, removeChip.getAttribute("data-remove-tag")); return;}
+var chip = e.target.closest("[data-tag]");
+if(chip){ toggleTag(st, chip.getAttribute("data-tag")); return;}
+if(e.target.closest(".del")){ removeStamp(st); return;}
+if(e.target.closest(".tag-update")){ applyTagUpdate(st); return;}
+}
+el.addEventListener("click", onCardClick);
+headerEl.addEventListener("click", onCardClick);
+
+/* 入力だけでは更新しない。右の「タグ更新」を押したときに反映する */
+st.ui.phrase.addEventListener("input", function(){
+st.phraseEdited = true;
+syncPhraseClearBtn(st.ui.phrase, st.ui.phraseClear);
+});
+st.ui.emotionSelect.addEventListener("change", function(){
+st.emotionPending = true;
+this.classList.toggle("unset", !this.value);
+st.ui.emotionSource.textContent = "右の「タグ更新」を押すとタグに反映します";
+});
+st.ui.seasonSelect.addEventListener("change", function(){
+st.seasonPending = true;
+this.classList.toggle("unset", !this.value);
+st.ui.seasonSource.textContent = "右の「タグ更新」を押すとタグに反映します";
+});
+st.ui.q.addEventListener("input", function(){ renderResults(st);});
+st.ui.cat.addEventListener("change", function(){ renderResults(st);});
+
+$("image-headers").appendChild(headerEl);
+cardsEl.appendChild(el);
+renderResults(st);
+}
+
+function setStatus(st, text, kind){
+if(!st.ui) return;
+st.ui.status.className = "status" + (kind? " " + kind: "");
+st.ui.status.innerHTML = (kind === "busy"? '<span class="spin"></span>': "") + esc(text);
+}
+
+function renderStamp(st){
+if(!st.ui) return;
+syncPhraseClearBtn(st.ui.phrase, st.ui.phraseClear);
+var n = st.selected.length;
+st.ui.n.textContent = n + " / 9";
+st.ui.n.className = "n" + (n === 9? " full": "");
+st.ui.selected.innerHTML = st.selected.map(function(name, idx){
+return selectedChipHTML(st, name, idx);
+}).join("") + (n < 9? '<span class="slot-empty">あと' + (9 - n) + "個</span>": "");
+if(st.ui.copyCount){
+var copiedN = st.selected.filter(function(name){
+return st.copied && st.copied.has(name);
+}).length;
+st.ui.copyCount.textContent = copiedN > 0
+? "コピー済み " + copiedN + " / " + n + (copiedN === n && n === 9? "　全部終わり。▶で次へ": "")
+: "";
+}
+if(st.ui.emotionSelect && !st.emotionPending){
+st.ui.emotionSelect.value = st.emotion || "";
+st.ui.emotionSelect.classList.toggle("unset", !st.emotion);
+st.ui.emotionSource.textContent = st.emotionSource ||
+(st.emotion ? "" : (st.phrase ? "プルダウンで選んで「タグ更新」を押してください" : "セリフが読めると出ます。プルダウンでも選べます"));
+}
+if(st.ui.seasonSelect && !st.seasonPending){
+st.ui.seasonSelect.value = st.season || "";
+st.ui.seasonSelect.classList.toggle("unset", !st.season);
+st.ui.seasonSource.textContent = st.season
+? "「" + st.season + "」のタグを優先して候補に入れます" : "";
+}
+var rest = st.candidates.filter(function(c){ return st.selected.indexOf(c.name) === -1; }).slice(0, 18);
+st.ui.candidates.innerHTML = rest.length ? rest.map(function(c){
+return candidateChipHTML(st, c);
+}).join("") : '<span class="hint">ほかの候補はありません</span>';
+renderResults(st);
+updateToolbar();
+}
+
+function renderResults(st){
+if(!st.ui) return;
+var q = normalize(st.ui.q.value);
+var cat = st.ui.cat.value;
+var list = TAGS.filter(function(t){
+if(cat && t.cat!== cat) return false;
+if(q && t.norm.indexOf(q) === -1) return false;
+return true;
+});
+if(!q &&!cat){
+st.ui.results.innerHTML = '<span class="none">検索するか、カテゴリを選んでください（全' + TAGS.length + "個）</span>";
+return;
+}
+if(!list.length){
+st.ui.results.innerHTML = '<span class="none">見つかりませんでした</span>';
+return;
+}
+var shown = list.slice(0, 90);
+st.ui.results.innerHTML = shown.map(function(t){
+return chipHTML(st, t.name, { title:t.cat});
+}).join("") + (list.length > shown.length
+? '<span class="none">ほか' + (list.length - shown.length) + "個。検索で絞ってください</span>": "");
+}
+
+function updateToolbar(){
+var has = stamps.length > 0;
+emptyEl.style.display = has? "none": "";
+refreshPager();
+}
+
+/* ===== カード切り替え ===== */
+function refreshPager(){
+if(currentIndex >= stamps.length) currentIndex = stamps.length - 1;
+if(currentIndex < 0) currentIndex = 0;
+var st = stamps[currentIndex] || null;
+stamps.forEach(function(s, i){
+if(s.el) s.el.classList.toggle("active", i === currentIndex);
+if(s.headerEl) s.headerEl.classList.toggle("active", i === currentIndex);
+if(s.ui && s.ui.miniCount){
+s.ui.miniCount.textContent = (i + 1) + " / " + stamps.length;
+s.ui.navPrev.disabled = i <= 0;
+/* 最後のページでは▶が「空ページを追加」になるので無効化しない */
+var isLast = i >= stamps.length - 1;
+s.ui.navNext.disabled = false;
+s.ui.navNext.classList.toggle("add-next", isLast);
+s.ui.navNext.setAttribute("aria-label", isLast? "新しい空ページを追加": "次のスタンプへ");
+s.ui.navNext.title = isLast? "新しい空ページを追加": "次のスタンプへ";
+}
+});
+var pager = $("pager-bottom");
+pager.hidden = !st;
+if(st){
+pager.querySelector(".pager-count").textContent =
+(currentIndex + 1) + " / " + stamps.length + "枚";
+pager.querySelector('[data-nav="-1"]').disabled = currentIndex <= 0;
+var nextBtn = pager.querySelector('[data-nav="1"]');
+var atLast = currentIndex >= stamps.length - 1;
+nextBtn.disabled = false;
+nextBtn.classList.toggle("add-next", atLast);
+nextBtn.setAttribute("aria-label", atLast? "新しい空ページを追加": "次のスタンプへ");
+nextBtn.querySelector(".pager-btn-label").textContent =
+atLast? "新しい1枚を追加": "次の1枚";
+}
+}
+
+function setCurrent(index){
+if(!stamps.length) return;
+currentIndex = Math.max(0, Math.min(index, stamps.length - 1));
+refreshPager();
+}
+
+/* 最後のページで▶を押したら、画像が空っぽの新しいページを追加する */
+function addEmptyPage(){
+var st = addStamp("", null, "");
+setCurrent(stamps.indexOf(st));
+$("image-headers").scrollIntoView({ behavior:"smooth", block:"start"});
+toast("空っぽのページを追加しました。画像をインポートするか、セリフを入力してください");
+}
+function navigate(dir){
+if(!stamps.length) return;
+if(dir > 0){
+if(currentIndex >= stamps.length - 1) addEmptyPage();
+else setCurrent(currentIndex + 1);
+} else {
+setCurrent(currentIndex - 1);
+}
+}
+
+$("pager-bottom").addEventListener("click", function(e){
+var btn = e.target.closest("[data-nav]");
+if(!btn || btn.disabled) return;
+navigate(parseInt(btn.getAttribute("data-nav"), 10));
+});
+document.addEventListener("keydown", function(e){
+if(!stamps.length) return;
+var tag = document.activeElement && document.activeElement.tagName;
+if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+if(e.key === "ArrowLeft") navigate(-1);
+else if(e.key === "ArrowRight") navigate(1);
+});
+/* 横スワイプでも切り替え */
+var touchStartX = null, touchStartY = null;
+cardsEl.addEventListener("touchstart", function(e){
+var t = e.changedTouches[0];
+touchStartX = t.clientX; touchStartY = t.clientY;
+}, { passive:true});
+cardsEl.addEventListener("touchend", function(e){
+if(touchStartX === null || !stamps.length) return;
+var t = e.changedTouches[0];
+var dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+touchStartX = touchStartY = null;
+if(Math.abs(dx) > 64 && Math.abs(dy) < 48){
+navigate(dx < 0? 1: -1);
+}
+}, { passive:true});
+
+function removeStamp(st){
+var idx = stamps.indexOf(st);
+stamps = stamps.filter(function(s){ return s!== st;});
+if(idx !== -1 && idx < currentIndex) currentIndex--;
+st.deleted = true;
+if(st.url) URL.revokeObjectURL(st.url);
+if(st.headerEl) st.headerEl.remove();
+st.el.remove();
+updateToolbar();
+}
+
+/* ===== コピー ===== */
+function copyText(text, msg, onDone){
+function done(){ toast(msg); if(onDone) onDone();}
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try{ if(!document.execCommand("copy")) throw new Error("copy failed"); done();}
+catch(e){ toast("コピーできませんでした。長押しで選択してください");}
+ta.remove();
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else fallback();
+}
+/* ===== オールリセット（誤操作防止に二段階押し） ===== */
+var resetArmed = false, resetTimer = null;
+function disarmReset(){
+resetArmed = false;
+clearTimeout(resetTimer);
+var btn = $("all-reset");
+btn.classList.remove("confirm");
+btn.textContent = "オールリセット";
+}
+$("all-reset").addEventListener("click", function(){
+var hasState = stamps.length > 0 || commonTags.length > 0 ||
+commonGenre || $("direct-input").value.trim();
+if(!hasState){ toast("すでに初期状態です"); return;}
+if(!resetArmed){
+resetArmed = true;
+this.classList.add("confirm");
+this.textContent = "本当に全部消しますか？もう一度押すとリセット";
+clearTimeout(resetTimer);
+resetTimer = setTimeout(disarmReset, 4000);
+return;
+}
+disarmReset();
+stamps.slice().forEach(removeStamp);
+currentIndex = 0;
+commonTags = [];
+commonGenre = null;
+renderCommon();
+$("direct-input").value = "";
+syncPhraseClearBtn($("direct-input"), $("direct-clear"));
+$("file-import").value = "";
+ocrQueue = [];
+if(ocrRunning) ocrTotal = ocrDone + 1;
+else { ocrTotal = 0; ocrDone = 0; }
+updateProgress();
+updateToolbar();
+window.scrollTo({ top:0, behavior:"smooth"});
+toast("初期状態に戻しました");
+});
+
+/* ===== 共通タグ（ジャンル → タグ一覧から選ぶ） ===== */
+var commonGenre = null; /* 選んでいるジャンル */
+function renderCommon(){
+$("common-genres").innerHTML = CATEGORIES.map(function(cat){
+var count = TAGS.filter(function(t){ return t.cat === cat;}).length;
+var sel = commonGenre === cat;
+return '<button type="button" class="chip genre-chip' + (sel? " sel": "") +
+'" data-genre="' + esc(cat) + '" aria-pressed="' + sel + '">' +
+esc(cat) + '<span class="pri">(' + count + ")</span></button>";
+}).join("");
+var listEl = $("common-list");
+if(!commonGenre){
+listEl.className = "common-list";
+listEl.innerHTML = '<span class="common-empty">ジャンルを選ぶと、そのタグ一覧が出ます。</span>';
+} else {
+listEl.className = "common-list has-genre";
+listEl.innerHTML = TAGS.filter(function(t){ return t.cat === commonGenre;}).map(function(t){
+var sel = commonTags.indexOf(t.name)!== -1;
+return '<button type="button" class="chip' + (sel? " sel common-tag": "") +
+'" data-common-toggle="' + esc(t.name) + '" aria-pressed="' + sel +
+'" aria-label="' + esc(t.name) + (sel? "（共通タグ）を共通から外す": "を共通に追加") + '">' +
+(sel? '<span class="mark" aria-hidden="true">✓</span>': '<span class="plus" aria-hidden="true">+</span>') +
+esc(t.name) + '<span class="pri">(' + t.pri + ")</span>" +
+(sel? '<span class="common-badge">共通</span>': "") + "</button>";
+}).join("");
+}
+$("common-chips").innerHTML = commonTags.length ? commonTags.map(function(name){
+var t = TAG_BY_NAME[name];
+return '<button type="button" class="chip common-tag" data-common="' + esc(name) + '" aria-label="' + esc(name) + '（共通タグ）を外す">' +
+esc(name) + '<span class="pri">(' + (t? t.pri: "") + ')</span><span class="common-badge">共通</span><span class="x">×</span></button>';
+}).join("") : '<span class="common-empty">まだ選ばれていません。ジャンルを選んで一覧から押してください。</span>';
+}
+function addCommonTag(name){
+if(commonTags.indexOf(name)!== -1) return;
+if(commonTags.length >= 9){ toast("共通タグは9個までです"); return;}
+commonTags.push(name);
+renderCommon();
+stamps.forEach(function(st){
+st.removed.delete(name);
+/* 共通タグを先頭へ。はみ出したら後ろから外す */
+st.selected = [name].concat(st.selected.filter(function(n){ return n!== name;})).slice(0, 9);
+recompute(st, false);
+});
+toast("「" + name + "」を全スタンプに追加しました");
+}
+function removeCommonTag(name){
+commonTags = commonTags.filter(function(n){ return n!== name;});
+renderCommon();
+stamps.forEach(function(st){
+if(!st.manual.has(name)) st.removed.add(name);
+recompute(st, true);
+});
+toast("「" + name + "」を共通タグから外しました");
+}
+$("common-genres").addEventListener("click", function(e){
+var chip = e.target.closest("[data-genre]");
+if(!chip) return;
+commonGenre = chip.getAttribute("data-genre");
+renderCommon();
+});
+$("common-list").addEventListener("click", function(e){
+var chip = e.target.closest("[data-common-toggle]");
+if(!chip) return;
+var name = chip.getAttribute("data-common-toggle");
+if(commonTags.indexOf(name)!== -1) removeCommonTag(name);
+else addCommonTag(name);
+});
+$("common-chips").addEventListener("click", function(e){
+var chip = e.target.closest("[data-common]");
+if(!chip) return;
+removeCommonTag(chip.getAttribute("data-common"));
+});
+
+/* ===== スタンプ追加 ===== */
+function addStamp(name, blob, presetPhrase){
+var st = {
+id: nextId++, name: name, blob: blob || null,
+url: blob? URL.createObjectURL(blob): null,
+phrase: presetPhrase || "", phraseEdited:!!presetPhrase,
+selected: [], candidates: [], removed: new Set(), manual: new Set(), copied: new Set(),
+emotion: null, emotionSource: "", emotionManual: false,
+season: null, seasonPending: false,
+ocrSymbols: "", imageHints: [],
+el: null, ui: null
+};
+stamps.push(st);
+if(stamps.length === 1) currentIndex = 0;
+try{
+createCard(st);
+recompute(st, true);
+}catch(err){
+if(st.ui) setStatus(st, "エラー: " + (err && err.message ? err.message : err), "warn");
+toast("エラー: " + (err && err.message ? err.message : err));
+}
+updateToolbar();
+if(blob){
+queueOCR(st);
+} else if(presetPhrase){
+setStatus(st, "セリフから提案中", "ok");
+} else {
+setStatus(st, "画像は空っぽです", "warn");
+}
+return st;
+}
+
+function queueOCR(st){
+analyzeImageHints(st);
+setStatus(st, "セリフ読み取り待ち", "busy");
+ocrQueue.push(st); ocrTotal++;
+updateProgress();
+runOCRQueue();
+}
+
+/* 空ページに画像を入れる（▶で増やしたページにそのままインポートできる） */
+function fillStampImage(st, name, blob){
+st.name = name;
+st.blob = blob;
+st.url = URL.createObjectURL(blob);
+st.ui.thumb.innerHTML = '<img alt="スタンプ画像">';
+st.ui.img = st.ui.thumb.querySelector("img");
+st.ui.img.src = st.url;
+recompute(st, true);
+queueOCR(st);
+}
+
+/* インポート：いま開いているページが空なら、まずそこに入れる。残りは新しいページへ */
+function importImageList(items){
+if(!items.length) return;
+var cur = stamps[currentIndex];
+var startIndex, rest = items;
+if(cur && !cur.blob){
+fillStampImage(cur, items[0].name, items[0].blob);
+startIndex = currentIndex;
+rest = items.slice(1);
+} else {
+startIndex = stamps.length;
+}
+rest.forEach(function(it){ addStamp(it.name, it.blob);});
+setCurrent(startIndex);
+toast(items.length + "枚を読み込みました。セリフを読み取っています");
+}
+
+var IMG_EXT = /\.(png|jpe?g|gif|webp|bmp)$/i;
+function isZip(file){ return /\.zip$/i.test(file.name) || file.type === "application/zip";}
+
+function handleFiles(files){
+var list = Array.prototype.slice.call(files);
+if(!list.length) return;
+var images = [], zips = [];
+list.forEach(function(f){
+if(isZip(f)) zips.push(f);
+else if(/^image\//.test(f.type) || IMG_EXT.test(f.name)) images.push(f);
+});
+images.sort(function(a, b){ return a.name.localeCompare(b.name, "ja", { numeric:true});});
+if(images.length){
+importImageList(images.map(function(f){ return { name:f.name, blob:f };}));
+}
+zips.forEach(function(z){ expandZip(z);});
+if(!images.length &&!zips.length) toast("画像かZIPファイルを選んでください");
+}
+
+function expandZip(file){
+if(typeof JSZip === "undefined"){ toast("ZIPの読み込みに失敗しました"); return;}
+toast("ZIPを展開しています…");
+JSZip.loadAsync(file).then(function(zip){
+var entries = Object.keys(zip.files).filter(function(path){
+var e = zip.files[path];
+return!e.dir && IMG_EXT.test(path) && path.indexOf("__MACOSX") === -1;
+}).sort(function(a, b){ return a.localeCompare(b, "ja", { numeric:true});});
+if(!entries.length){ toast("ZIPの中に画像が見つかりませんでした"); return;}
+var chain = Promise.resolve();
+var items = [];
+entries.forEach(function(path){
+chain = chain.then(function(){
+return zip.files[path].async("blob").then(function(blob){
+items.push({ name:path.split("/").pop(), blob:blob });
+});
+});
+});
+chain.then(function(){ importImageList(items);});
+}).catch(function(){ toast("ZIPを開けませんでした");});
+}
+
+$("import-empty").addEventListener("click", function(){ $("file-import").click();});
+$("file-import").addEventListener("change", function(){ handleFiles(this.files); this.value = "";});
+
+["dragenter", "dragover"].forEach(function(ev){
+document.addEventListener(ev, function(e){ e.preventDefault(); document.body.classList.add("dragging");});
+});
+document.addEventListener("dragleave", function(e){
+if(!e.relatedTarget) document.body.classList.remove("dragging");
+});
+document.addEventListener("drop", function(e){
+e.preventDefault();
+document.body.classList.remove("dragging");
+if(e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+document.addEventListener("paste", function(e){
+var files = e.clipboardData && e.clipboardData.files;
+if(files && files.length && document.activeElement.tagName!== "INPUT"){
+handleFiles(files);
+}
+});
+
+function addDirect(){
+var v = $("direct-input").value.trim();
+if(!v){ toast("セリフを入力してください"); return;}
+var st = addStamp("セリフ入力「" + v.slice(0, 14) + "」", null, v);
+setCurrent(stamps.indexOf(st));
+$("image-headers").scrollIntoView({ behavior:"smooth", block:"start"});
+}
+$("direct-btn").addEventListener("click", addDirect);
+$("direct-input").addEventListener("keydown", function(e){ if(e.key === "Enter") addDirect();});
+$("direct-input").addEventListener("input", function(){
+syncPhraseClearBtn($("direct-input"), $("direct-clear"));
+});
+$("direct-clear").addEventListener("click", function(){
+$("direct-input").value = "";
+syncPhraseClearBtn($("direct-input"), $("direct-clear"));
+$("direct-input").focus();
+});
+
+
+/* ===== 画像の色からの感情（ハート＝鮮やかな赤・ピンク、電球＝鮮やかな黄色のまとまり） =====
+ユーザーに選ばせず、初期候補の判定に使う。薄い頬のピンクや体の色は拾わないよう、鮮やかさで絞る */
+function analyzeImageHints(st){
+if(!st.blob || typeof createImageBitmap === "undefined") return;
+createImageBitmap(st.blob).then(function(bmp){
+var scale = Math.min(1, 180 / Math.max(bmp.width, bmp.height));
+var w = Math.max(1, Math.round(bmp.width * scale));
+var h = Math.max(1, Math.round(bmp.height * scale));
+var canvas = document.createElement("canvas");
+canvas.width = w; canvas.height = h;
+var ctx = canvas.getContext("2d");
+ctx.drawImage(bmp, 0, 0, w, h);
+if(bmp.close) bmp.close();
+var d = ctx.getImageData(0, 0, w, h).data;
+var opaque = 0;
+var red = { n:0, x0:w, x1:0, y0:h, y1:0 };
+var yellow = { n:0, x0:w, x1:0, y0:h, y1:0, sy:0 };
+for(var y = 0; y < h; y++){
+for(var x = 0; x < w; x++){
+var i = (y * w + x) * 4;
+if(d[i + 3] < 128) continue;
+opaque++;
+var r = d[i], g = d[i + 1], b = d[i + 2];
+if(r > 140 && r - Math.max(g, b) > 70){
+red.n++;
+if(x < red.x0) red.x0 = x; if(x > red.x1) red.x1 = x;
+if(y < red.y0) red.y0 = y; if(y > red.y1) red.y1 = y;
+}
+if(r > 190 && g > 150 && b < 130 && r - b > 90 && g - b > 50){
+yellow.n++; yellow.sy += y;
+if(x < yellow.x0) yellow.x0 = x; if(x > yellow.x1) yellow.x1 = x;
+if(y < yellow.y0) yellow.y0 = y; if(y > yellow.y1) yellow.y1 = y;
+}
+}
+}
+if(!opaque) return;
+var hints = [];
+var redRatio = red.n / opaque;
+if(red.n >= 30 && redRatio >= 0.004 && redRatio <= 0.12 &&
+(red.x1 - red.x0) < w * 0.7 && (red.y1 - red.y0) < h * 0.7){
+hints.push({ emotion:"好き", why:"画像のハートから" });
+}
+var yellowRatio = yellow.n / opaque;
+if(yellow.n >= 30 && yellowRatio >= 0.003 && yellowRatio <= 0.10 &&
+(yellow.x1 - yellow.x0) < w * 0.55 && (yellow.y1 - yellow.y0) < h * 0.55 &&
+yellow.sy / yellow.n < h * 0.62){
+hints.push({ emotion:"なるほど", why:"画像の電球から" });
+}
+if(hints.length){
+st.imageHints = hints;
+/* まだ初期候補の段階なら、感情とタグに自動で反映する。
+手で感情を選んだ・タグを触った・コピーした後は上書きしない */
+var untouched = !st.emotionManual && !st.emotionPending &&
+st.manual.size === 0 && st.removed.size === 0 &&
+(!st.copied || st.copied.size === 0);
+if(untouched && (!st.emotion || st.emotionSource === "「！」から")){
+recompute(st, true);
+}
+}
+}).catch(function(){ /* 色判定に失敗しても本処理には影響させない */});
+}
+
+/* ===== OCR（Tesseract.js・日本語） ===== */
+function updateProgress(){
+var bar = $("progress");
+if(ocrTotal > 0 && ocrDone < ocrTotal){
+bar.classList.add("show");
+$("progress-bar").style.width = Math.round(ocrDone / ocrTotal * 100) + "%";
+} else {
+bar.classList.remove("show");
+ocrTotal = 0; ocrDone = 0;
+}
+}
+
+function cleanOCR(text){
+if(!text) return "";
+var s = text.replace(/[ \t　]+/g, "").replace(/\n+/g, "");
+s = s.replace(/[^\u3040-\u30ff\u3400-\u9fff\uff01\uff1f!?ー0-9A-Za-z\u{1F4A1}\u{1F506}\u{2728}\u{2B50}\u{1F31F}\u{1F4AD}\u{2757}\u{2753}\u{2764}\u{FE0F}\u{2665}\u{2661}\u{1F495}\u{1F496}\u{1F497}\u{1F493}\u{1F49E}\u{1F49F}\u{1FAF6}\/\\|｜／＼─―—=＝~〜]/gu, "");
+/* 日本語がほとんど無いものは誤読として捨てる */
+var jp = (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+if(s.length >= 3 && jp / s.length < 0.4) return "";
+return s;
+}
+
+function preprocess(blob, threshold){
+return createImageBitmap(blob).then(function(bmp){
+var scale = Math.min(2.2, Math.max(1, 1000 / Math.max(bmp.width, bmp.height)));
+var w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+var canvas = document.createElement("canvas");
+canvas.width = w; canvas.height = h;
+var ctx = canvas.getContext("2d");
+ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+try{ ctx.filter = "grayscale(1) contrast(1.35)";}catch(e){}
+ctx.drawImage(bmp, 0, 0, w, h);
+if(threshold){
+var img = ctx.getImageData(0, 0, w, h), d = img.data;
+for(var i = 0; i < d.length; i += 4){
+var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+var v = lum > 175? 255: 0;
+d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+}
+ctx.putImageData(img, 0, 0);
+}
+return new Promise(function(res){ canvas.toBlob(res, "image/png");});
+}).catch(function(){ return blob;});
+}
+
+/* 文字化けみたいな意味不明な文字列は、無理に表示しない */
+function isPlausiblePhrase(s, confidence){
+if(!s) return false;
+if(s.length < 2) return !!TAG_BY_NAME[s];
+var nt = normalize(s);
+/* タグ・関連語・感情の言葉が入っていれば、セリフとして読めている */
+var hit = TAGS.some(function(t){ return t.norm.length >= 2 && nt.indexOf(t.norm)!== -1;});
+if(!hit) hit = GROUPS.some(function(g){
+return g[0].some(function(k){ return k.length >= 2 && nt.indexOf(k)!== -1;});
+});
+if(!hit) hit = EMOTIONS.some(function(em){
+return em.normKeys.some(function(k){ return k.length >= 2 && nt.indexOf(k)!== -1;});
+});
+if(!hit) hit = ASSOCIATIONS.some(function(g){
+return g[0].some(function(k){ return k.length >= 2 && nt.indexOf(k)!== -1;});
+});
+if(hit) return true;
+/* 辞書に無い文字列は、形がおかしいものを捨てる */
+var kanji = (s.match(/[\u3400-\u9fff]/g) || []).length;
+var kana = (s.match(/[\u3040-\u30ff]/g) || []).length;
+var latin = (s.match(/[A-Za-z0-9]/g) || []).length;
+if(kana + kanji === 0) return false;
+if(latin / s.length > 0.34) return false;
+if(kanji >= 2 && kana === 0) return false;
+if(kanji > 0 && kana > 0 && kanji / (kanji + kana) > 0.7 && s.length >= 4) return false;
+if(s.length > 20) return false;
+if(typeof confidence === "number" && confidence < 55) return false;
+if(/(.)\1{3,}/.test(s)) return false;
+if(/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮー]/.test(s)) return false;
+if(/[ぁぃぅぇぉっゃゅょゎ]{3,}/.test(s)) return false;
+return true;
+}
+
+/* セリフとして読めなくても、「！」「？」や線の並びだけは感情の初期判定に使う */
+function extractSymbols(s){
+var marks = String(s || "").match(/[!！?？❗❓♡♥❤\u{1F4A1}\u{1F506}\u{2728}\u{2B50}\u{1F31F}]/gu) || [];
+var lines = String(s || "").match(/[\\＼][^\\＼\/／]{0,24}[\/／]|[\/／][^\\＼\/／]{0,24}[\\＼]|[\/\\|｜／＼]{2,}/g) || [];
+return marks.join("") + lines.join("");
+}
+
+function recognize(blob){
+return Tesseract.recognize(blob, "jpn").then(function(r){
+var text = cleanOCR(r.data.text);
+return {
+text: isPlausiblePhrase(text, r.data.confidence) ? text : "",
+symbols: extractSymbols(text)
+};
+});
+}
+
+function runOCRQueue(){
+if(ocrRunning) return;
+var st = ocrQueue.shift();
+if(!st) return;
+if(st.deleted){ ocrDone++; updateProgress(); runOCRQueue(); return;}
+ocrRunning = true;
+if(typeof Tesseract === "undefined"){
+setStatus(st, "読み取り機能が使えません。セリフを入力してください", "warn");
+ocrRunning = false; ocrDone++; updateProgress(); runOCRQueue();
+return;
+}
+setStatus(st, "セリフを読み取り中…", "busy");
+preprocess(st.blob, false)
+.then(recognize)
+.then(function(first){
+if(first.text.length >= 2) return first;
+return preprocess(st.blob, true).then(recognize).then(function(second){
+if(!second.symbols) second.symbols = first.symbols;
+return second;
+});
+})
+.then(function(result){
+var text = result.text;
+st.ocrSymbols = text ? "" : result.symbols;
+if(st.phraseEdited){
+setStatus(st, "入力済みのセリフで提案中", "ok");
+} else if(text){
+st.phrase = text;
+st.ui.phrase.value = text;
+st.removed.clear();
+recompute(st, true);
+setStatus(st, "", "");
+} else {
+st.ui.phrase.value = "";
+st.removed.clear();
+recompute(st, true);
+setStatus(st, "セリフを読み取れませんでした。直接入力してください", "warn");
+}
+})
+.catch(function(){
+setStatus(st, "セリフを読み取れませんでした。直接入力してください", "warn");
+})
+.then(function(){
+ocrRunning = false; ocrDone++; updateProgress(); runOCRQueue();
+});
+}
+
+updateToolbar();
+renderCommon();
+</script>
+</body>
+</html>
